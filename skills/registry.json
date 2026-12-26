@@ -40,7 +40,7 @@
       "kind": "lifecycle",
       "tier": "fast",
       "path": "skills/discovery/SKILL.md",
-      "purpose": "Frame stage: inventory, research, then six brainstorm lenses, ending in the concepts brief",
+      "purpose": "Frame stage: inventory, research, then one brainstorm agent, ending in the concepts brief",
       "needs": ["phase", "facts", "decisions", "glossary", "openQuestions", "artifacts"],
       "outputs": ".pm/concepts_brief.md",
       "use_when": "A new idea has no concepts brief yet, or the brief has no evidence behind it"
@@ -228,6 +228,15 @@
       "outputs": null,
       "use_when": "A review stage is running on a PRD, spec or design document, and .pm/evidence.md exists"
     },
+    "brainstorm": {
+      "kind": "agent",
+      "tier": "fast",
+      "path": "skills/agents/brainstorm/SKILL.md",
+      "purpose": "Challenges an idea from six angles in one fresh read, seven when code is in scope, before drafting, and writes the concepts brief",
+      "needs": ["phase"],
+      "outputs": ".pm/concepts_brief.md",
+      "use_when": "The frame stage has .pm/existing.md and the user agreed to brainstorm the idea"
+    },
     "review-stage": {
       "kind": "spine",
       "tier": "fast",
@@ -242,11 +251,11 @@
       "kind": "agent",
       "tier": "fast",
       "path": "skills/agents/review-synthesizer/SKILL.md",
-      "purpose": "When the review mode is synthesizer, runs the reviewers of one stage in parallel, dedupes, triages Blocker, Major and Nit, writes the stage report and returns only its path; stage brainstorm runs the six idea lenses and writes the concepts brief",
+      "purpose": "When the review mode is synthesizer, runs the reviewers of one stage in parallel, dedupes, triages Blocker, Major and Nit, writes the stage report and returns only its path",
       "needs": ["phase"],
       "outputs": ".pm/review/{stage}.md",
-      "use_when": "A review stage must run on a document and the review mode is synthesizer, or the frame stage needs its brainstorm lenses",
-      "params": {"stage": ["brainstorm", "zoom-out", "comprehension", "critic", "readiness"]}
+      "use_when": "A review stage must run on a document and the review mode is synthesizer",
+      "params": {"stage": ["zoom-out", "comprehension", "critic", "readiness"]}
     },
     "resolve": {
       "kind": "spine",

@@ -45,7 +45,7 @@ Example:
 
 ```
 intake            /signal asks all questions in one batch
-frame             inventory, research, ground, six brainstorm lenses -> concepts brief
+frame             inventory, research, ground, brainstorm -> concepts brief
 draft             PRD section by section, then acceptance criteria
 review            zoom-out, comprehension, critic, readiness (staged, each followed by resolve)
 review-gate       no open Blocker, a resolve report for every stage
@@ -149,7 +149,7 @@ Every agent ends with a `## Debrief` block. The Director saves it and runs `stat
 | Name | Tier | What it does | When it runs |
 |---|---|---|---|
 | `setup` | fast | Creates `.pm/state.md` and the other project files. Records product, users, market and north star as Facts, domain terms as Glossary entries. | No `.pm/state.md` exists. |
-| `discovery` | fast | Frame stage: inventory, research, then six brainstorm lenses. Writes `.pm/concepts_brief.md`. | A new idea has no concepts brief, or the brief has no evidence. |
+| `discovery` | fast | Frame stage: inventory, research, then one brainstorm agent. Writes `.pm/concepts_brief.md`. | A new idea has no concepts brief, or the brief has no evidence. |
 | `prioritize` | fast | Buckets tasks into v0, v1, v2 with a cut line. Writes `.pm/backlog.md`. | A task list needs a scope decision. |
 | `prd` | fast | Drafts the PRD section by section, then freezes it into `.pm/prd/{version}/` once review passes. | Scope is locked and needs a spec. |
 | `ac-agent` | fast | Writes testable acceptance criteria. | Right after the PRD draft, and for any approved PRD that lacks criteria. |
@@ -163,6 +163,7 @@ Every agent ends with a `## Debrief` block. The Director saves it and runs `stat
 |---|---|---|---|
 | `inventory` | fast | Scans existing docs, tickets, memory and wiki on a topic and classifies how each relates. Writes `.pm/existing.md`. | Before discovery or tickets, when `existing.md` is missing or stale. |
 | `research` | fast | Facts from outside the building through one lens: regulatory, competitive, industry or voc. Uses web search. | A question cannot be answered from state, the repo or the user. |
+| `brainstorm` | fast | Challenges an idea from six angles in one read: doing less, daily use, cost and limits, tech debt, scope, and rollout. Adds monitoring when code is in scope. Writes `.pm/concepts_brief.md`. | The frame stage, after inventory and research. |
 | `ground` | fast | Checks claims about the existing system against the deployed code. Writes `.pm/evidence.md` with ref and commit. | A PRD or discovery claims what the system does or lacks. |
 
 ### Review layer
@@ -187,7 +188,7 @@ Four reviewers and the codebase reviewer run fresh, read-only, without the autho
 | `review-codebase` | deep | Checks the document against `.pm/evidence.md` and read-only git: false statements, missing references, missed reuse. | Stages `critic` and `readiness`, when `evidence.md` exists. |
 | `review-readiness` | deep | Whether an engineer can build from the document with no further design choices. | Stage `readiness`. |
 | `review-stage` | main session | Starts the reviewers of one stage in parallel, merges duplicates, writes `.pm/review/{stage}.md`. | Every review stage in `direct` mode. |
-| `review-synthesizer` | fast | Does the same as an extra agent. In stage `brainstorm` it runs the idea lenses and writes the concepts brief. | Every review stage in `synthesizer` mode, and the frame stage in both modes. |
+| `review-synthesizer` | fast | Does the same as an extra agent. | Every review stage in `synthesizer` mode. |
 | `resolve` | fast | Sorts each finding into CONTEST, ESCALATE, PROPOSE FIX or DECLINE, then asks you one question at a time. Runs one re-audit. | After each review report. |
 
 ### Design and data

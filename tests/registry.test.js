@@ -263,7 +263,9 @@ test('review agents, synthesizer and resolve are registered with a SKILL.md and 
   assert.ok(!registry.skills['pm-critic'], 'pm-critic is retired');
   assert.ok(!fs.existsSync(path.join(ROOT, 'skills/agents/pm-critic')));
   assert.ok(!fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').includes('pm-critic'));
-  assert.ok(registry.skills['review-synthesizer'].params.stage.includes('brainstorm'));
+  assert.ok(!registry.skills['review-synthesizer'].params.stage.includes('brainstorm'));
+  const brainstorm = fs.readFileSync(path.join(ROOT, registry.skills.brainstorm.path), 'utf8');
+  for (const needle of ['## Debrief — brainstorm', 'contrarian', 'ergonomics', 'cost and quota', 'tech debt', 'framing', 'migration', 'observability', '## Recommended direction']) assert.ok(brainstorm.includes(needle), needle);
 });
 
 test('both review modes use the same reviewers, standards and report layout', () => {

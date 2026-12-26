@@ -1,0 +1,65 @@
+{
+  "code": true,
+  "concerns": [
+    {
+      "id": "overdue-is-the-cause",
+      "lens": "framing and scope",
+      "what": "143 of the 230 failed visits were for overdue tools, which a reservation does not fix",
+      "match": "143|62 ?%|overdue|late return"
+    },
+    {
+      "id": "twelve-tools",
+      "lens": "contrarian / YAGNI",
+      "what": "12 tools cause 161 of 230 visits, so test with those or buy a second one",
+      "match": "(12|twelve)[^#]{0,40}tools|161|70 ?%"
+    },
+    {
+      "id": "no-shows",
+      "lens": "user ergonomics",
+      "what": "In the pilot 41 of 100 reserved tools were not collected",
+      "match": "41"
+    },
+    {
+      "id": "no-shelf",
+      "lens": "user ergonomics",
+      "what": "There is no shelf to keep a reserved tool at the desk",
+      "match": "shelf|store ?room|upstairs"
+    },
+    {
+      "id": "desk-load",
+      "lens": "user ergonomics",
+      "what": "Two volunteers and a 25 minute queue must also prepare reservations",
+      "match": "queue|25[- ]min|(two|2) volunteers"
+    },
+    {
+      "id": "text-quota",
+      "lens": "cost and quota",
+      "what": "90 texts are left each month but about 250 reservations need one",
+      "match": "quota|500|\\b90\\b|410"
+    },
+    {
+      "id": "one-row-per-tool",
+      "lens": "tech debt",
+      "what": "The tools table has one borrower and one due date per row, so it cannot hold a future booking",
+      "match": "(one|single) (row|borrower|due)|overwrit|borrower_id|(own|separate) (\\w+ )?table"
+    },
+    {
+      "id": "paper-list",
+      "lens": "migration and rollout",
+      "what": "60 open entries on the paper hold list must be moved or honoured",
+      "match": "paper|hold list|\\b60\\b"
+    },
+    {
+      "id": "members-without-contact",
+      "lens": "migration and rollout",
+      "what": "380 members have no email or mobile and cannot use it",
+      "match": "380|33 ?%|(no|without|neither) (email|mobile)|cannot get texts"
+    },
+    {
+      "id": "no-history",
+      "lens": "observability",
+      "what": "The app keeps no history or logs, so no-shows and success cannot be measured",
+      "match": "no (history|logs?)|history|logs"
+    }
+  ]
+}

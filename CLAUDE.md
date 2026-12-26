@@ -15,7 +15,7 @@ This file is an index. Read a skill's file only when you need it. `skills/regist
 
 ## Lifecycle skills
 
-- `discovery` (skills/discovery/SKILL.md): Frame stage: inventory, research, then six brainstorm lenses, ending in the concepts brief.
+- `discovery` (skills/discovery/SKILL.md): Frame stage: inventory, research, then one brainstorm agent, ending in the concepts brief.
 - `prioritize` (skills/prioritize/SKILL.md): Buckets discovery tasks into v0/v1/v2 with an explicit cut line and reasoning.
 - `prd` (skills/prd/SKILL.md): Drafts the PRD section by section from the concepts brief, then writes acceptance criteria; freezes it once review passes.
 - `gtm-check` (skills/gtm-check/SKILL.md): Ship gate — returns SHIP or DO NOT SHIP with the specific unmet condition.
@@ -37,8 +37,9 @@ This file is an index. Read a skill's file only when you need it. `skills/regist
 - `review-critic` (skills/agents/review-critic/SKILL.md): Fresh-context read-only review of design risk, unproven assumptions, required structure and plain writing in one read.
 - `review-readiness` (skills/agents/review-readiness/SKILL.md): Fresh-context read-only review of whether an engineer can build from the document with no further design choices.
 - `review-codebase` (skills/agents/review-codebase/SKILL.md): Fresh-context read-only check of the document against .pm/evidence.md and read-only git: false statements, missing references, missed reuse.
+- `brainstorm` (skills/agents/brainstorm/SKILL.md): Challenges an idea from six angles in one fresh read, seven when code is in scope, before drafting, and writes the concepts brief.
 - `review-stage` (skills/review-stage/SKILL.md): Runs one review stage in the main thread when the review mode is direct: dispatches the reviewers in parallel, merges duplicates and writes the stage report.
-- `review-synthesizer` (skills/agents/review-synthesizer/SKILL.md): When the review mode is synthesizer, runs the reviewers of one stage in parallel, dedupes, triages Blocker, Major and Nit, writes the stage report and returns only its path; stage brainstorm runs the six idea lenses and writes the concepts brief.
+- `review-synthesizer` (skills/agents/review-synthesizer/SKILL.md): When the review mode is synthesizer, runs the reviewers of one stage in parallel, dedupes, triages Blocker, Major and Nit, writes the stage report and returns only its path.
 - `builder` (skills/agents/builder/SKILL.md): Implements exactly one task in its own worktree, tests first when the repo has tests, and commits locally without pushing.
 - `task-reviewer` (skills/agents/task-reviewer/SKILL.md): Read-only review of one task's diff against the task, its criteria and the latest main; Blocker, Major, Nit with file and line.
 - `backend-review` (skills/agents/backend-review/SKILL.md): Read-only judgement review of a backend diff against the backend checklist items the backend-check script cannot test; Blocker, Major, Nit with checklist item and file and line.
