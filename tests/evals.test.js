@@ -17,13 +17,20 @@ test('scoreRun reports found, missed and unmatched serious findings, and ignores
   const expected = { flaws: [{ id: 'race', match: 'race' }, { id: 'tbd', match: 'TBD' }] };
   const r = scoreRun(expected, parseFindings(
     finding('Race on slot', 'Blocker', 'two at once') + finding('Other', 'Major', 'no owner', 'replace TBD') + finding('Small', 'Nit', 'comma')));
-  assert.deepEqual(r, { found: ['race'], missed: ['tbd'], extraSerious: ['Other'] });
+  assert.deepEqual(r, { found: ['race'], missed: ['tbd'], trapped: [], extraSerious: ['Other'] });
 });
 
-test('every case is well formed, every pattern matches its own description, and one case is clean', () => {
+test('scoreRun reports a serious finding on an accepted trade-off, and lets a nit pass', () => {
+  const expected = { flaws: [], traps: [{ id: 'delay', match: '5 minutes' }] };
+  const f = severity => [{ title: 'Late', severity, text: '**Finding:** can be 5 minutes late' }];
+  assert.deepEqual(scoreRun(expected, f('Major')).trapped, ['delay']);
+  assert.deepEqual(scoreRun(expected, f('Nit')).trapped, []);
+});
+
+test('every case is well formed, every pattern matches its own description, and two cases are clean', () => {
   const cases = loadCases();
-  assert.equal(cases.length, 6);
-  assert.equal(cases.filter(c => c.expected.flaws.length === 0).length, 1);
+  assert.equal(cases.length, 8);
+  assert.equal(cases.filter(c => c.expected.flaws.length === 0).length, 2);
   for (const c of cases) {
     assert.ok(fs.readFileSync(c.prd, 'utf8').startsWith('# '), c.id);
     for (const f of c.expected.flaws) {
@@ -31,13 +38,14 @@ test('every case is well formed, every pattern matches its own description, and 
       assert.ok(['Blocker', 'Major', 'Nit'].includes(f.severity), `${c.id}/${f.id}: severity`);
       assert.match(f.what, new RegExp(f.match, 'i'), `${c.id}/${f.id}: pattern misses its own description`);
     }
+    for (const t of c.expected.traps || []) assert.match(t.what, new RegExp(t.match, 'i'), `${c.id}/${t.id}: pattern misses its own description`);
   }
 });
 
-test('the default plan is 48 runs: 36 separate and 12 merged', () => {
+test('the default plan is 64 runs: 48 separate and 16 merged', () => {
   const runs = planRuns();
-  assert.equal(runs.filter(r => r.setup === 'separate').length, 36);
-  assert.equal(runs.filter(r => r.setup === 'merged').length, 12);
+  assert.equal(runs.filter(r => r.setup === 'separate').length, 48);
+  assert.equal(runs.filter(r => r.setup === 'merged').length, 16);
   assert.throws(() => planRuns({ only: 'nope' }), /unknown case/);
 });
 

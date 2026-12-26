@@ -46,6 +46,8 @@ export function scoreRun(expected, findings) {
   return {
     found: hits,
     missed: expected.flaws.filter(x => !hits.includes(x.id)).map(x => x.id),
+    // Trade-offs the document names and accepts with a reason. A serious finding on one is probably a false alarm.
+    trapped: (expected.traps || []).filter(x => findings.some((f, i) => f.severity.toLowerCase() !== 'nit' && new RegExp(x.match, 'i').test(texts[i]))).map(x => x.id),
     // Not always wrong: a reviewer can find a real flaw nobody planted. Read these by hand.
     extraSerious: findings.filter((f, i) => f.severity.toLowerCase() !== 'nit' && !matched(texts[i])).map(f => f.title),
   };
@@ -144,6 +146,7 @@ function print(rows) {
     if (r.incomplete) { console.log(`${r.setup.padEnd(9)} ${r.case} #${r.n}  INCOMPLETE, not scored`); continue; }
     console.log(`${r.setup.padEnd(9)} ${r.case} #${r.n}  found ${r.found.length}/${r.planted}  extra serious ${r.extraSerious.length}  tokens ${r.tokens}`);
     if (r.missed.length) console.log(`            missed: ${r.missed.join(', ')}`);
+    if (r.trapped.length) console.log(`            accepted trade-off matched: ${r.trapped.join(', ')}`);
     for (const t of r.extraSerious) console.log(`            extra:  ${t}`);
   }
   for (const s of Object.keys(SETUPS)) {
