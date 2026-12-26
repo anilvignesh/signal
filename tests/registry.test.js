@@ -102,19 +102,11 @@ test('registry key matches the skill\'s own directory name', () => {
 });
 
 // The roster is declared in the registry and CLAUDE.md. This keeps CLAUDE.md in sync.
-test('CLAUDE.md @-includes every registry skill, and nothing else', () => {
-  const registryPaths = new Set(entries.map(([, e]) => e.path));
-  for (const doc of ['CLAUDE.md']) {
-    const text = fs.readFileSync(path.join(ROOT, doc), 'utf8');
-    const includes = [...text.matchAll(/^@(skills\/\S+)$/gm)].map(m => m[1]);
-    assert.ok(includes.length > 0, `${doc}: found no "@skills/..." includes at all`);
-    for (const p of registryPaths) {
-      assert.ok(includes.includes(p), `${doc}: missing "@${p}" — every registered skill must be included`);
-    }
-    for (const inc of includes) {
-      assert.ok(registryPaths.has(inc), `${doc}: includes "@${inc}" which is not declared in skills/registry.json`);
-    }
-  }
+test('CLAUDE.md indexes every registry skill once, and loads none of them in full', () => {
+  const text = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+  assert.ok(!/^@/m.test(text), 'CLAUDE.md must not @-include files: an include loads the whole skill into every session');
+  const listed = [...text.matchAll(/^- `([^`]+)` \((skills\/\S+)\)/gm)].map(m => `${m[1]} ${m[2]}`).sort();
+  assert.deepEqual(listed, entries.map(([n, e]) => `${n} ${e.path}`).sort());
 });
 
 test('no skill, script, or README references a deleted tool', () => {
@@ -193,7 +185,7 @@ test('every registry entry declares a tier of fast or deep', () => {
   for (const [name, e] of entries) {
     assert.ok(['fast', 'deep'].includes(e.tier), `${name}: bad tier "${e.tier}"`);
   }
-  const deep = ['red-team', 'data-model', 'review-zoom-out', 'review-design', 'review-readiness', 'review-codebase', 'task-reviewer', 'backend-review', 'gtm-check'];
+  const deep = ['red-team', 'data-model', 'review-zoom-out', 'review-critic', 'review-readiness', 'review-codebase', 'task-reviewer', 'backend-review', 'gtm-check'];
   for (const [name, e] of entries) assert.equal(e.tier, deep.includes(name) ? 'deep' : 'fast', `${name}: wrong tier`);
 });
 
@@ -252,8 +244,8 @@ test('discovery, tickets, prd and pm wire in the new gates', () => {
 });
 
 test('review agents, synthesizer and resolve are registered with a SKILL.md and a Debrief block', () => {
-  const reviewers = ['review-zoom-out', 'review-comprehension', 'review-design', 'review-structural',
-    'review-style', 'review-readiness', 'review-codebase'];
+  const reviewers = ['review-zoom-out', 'review-comprehension', 'review-critic',
+    'review-readiness', 'review-codebase'];
   for (const n of [...reviewers, 'review-synthesizer']) {
     const e = registry.skills[n];
     assert.ok(e, `${n}: not in registry`);
@@ -271,13 +263,28 @@ test('review agents, synthesizer and resolve are registered with a SKILL.md and 
   assert.ok(!registry.skills['pm-critic'], 'pm-critic is retired');
   assert.ok(!fs.existsSync(path.join(ROOT, 'skills/agents/pm-critic')));
   assert.ok(!fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8').includes('pm-critic'));
-  assert.ok(registry.skills['review-synthesizer'].params.stage.includes('brainstorm'));
+  assert.ok(!registry.skills['review-synthesizer'].params.stage.includes('brainstorm'));
+  const brainstorm = fs.readFileSync(path.join(ROOT, registry.skills.brainstorm.path), 'utf8');
+  for (const needle of ['## Debrief — brainstorm', 'contrarian', 'ergonomics', 'cost and quota', 'tech debt', 'framing', 'migration', 'observability', '## Recommended direction']) assert.ok(brainstorm.includes(needle), needle);
+});
+
+test('both review modes use the same reviewers, standards and report layout', () => {
+  const read = (n) => fs.readFileSync(path.join(ROOT, registry.skills[n].path), 'utf8');
+  const [direct, synth] = [read('review-stage'), read('review-synthesizer')];
+  const stages = (t) => [...t.matchAll(/^\| ([\w-]+) \| (review-[^|]+) \| ([^|]+) \|/gm)].map(m => m.slice(1).map(x => x.trim()));
+  assert.equal(stages(direct).length, 4);
+  assert.deepEqual(stages(direct), stages(synth));
+  const layout = (t) => t.match(/```markdown\n(# Review report[\s\S]*?)```/)[1].match(/^(#+ .*|\*\*\w[^*]*\*\*)/gm);
+  assert.deepEqual(layout(direct), layout(synth));
+  assert.equal(registry.skills['review-stage'].outputs, registry.skills['review-synthesizer'].outputs);
+  const pm = fs.readFileSync(path.join(ROOT, 'skills/pm/SKILL.md'), 'utf8');
+  for (const needle of ['--review direct|synthesizer', 'state.js review-mode', 'skills/review-stage/SKILL.md']) assert.ok(pm.includes(needle));
 });
 
 test('reviewers are read-only, stateless and the codebase reviewer uses the evidence file', () => {
   const read = (n) => fs.readFileSync(path.join(ROOT, registry.skills[n].path), 'utf8');
-  for (const n of ['review-zoom-out', 'review-comprehension', 'review-design', 'review-structural',
-    'review-style', 'review-readiness', 'review-codebase']) {
+  for (const n of ['review-zoom-out', 'review-comprehension', 'review-critic',
+    'review-readiness', 'review-codebase']) {
     const t = read(n);
     for (const needle of ['Read-only', 'Fresh context', 'No chitchat', 'stateless']) {
       assert.ok(t.includes(needle), `${n} must mention "${needle}"`);

@@ -429,10 +429,15 @@ export function composeBriefing(state, entry, params = {}, opts = {}) {
 const isStrList = (v) => Array.isArray(v) && v.every(x => typeof x === 'string' && x.trim());
 const isStr = (v) => typeof v === 'string' && v.trim() !== '';
 
+// How a review stage runs. direct: the Director dispatches the reviewers and writes the report.
+// synthesizer: the review-synthesizer agent does both and returns the report path.
+export const REVIEW_MODES = ['direct', 'synthesizer'];
+
 const PROJECT_FILES = {
   style: {
     file: 'style.json',
     keys: {
+      review_mode: (v) => REVIEW_MODES.includes(v),
       banned_words: isStrList,
       banned_patterns: (v) => isStrList(v) && v.every(p => { try { new RegExp(p); return true; } catch { return false; } }),
       status_words: isStrList,
@@ -825,6 +830,17 @@ function runCli(argv) {
     return 0;
   }
 
+  if (cmd === 'review-mode') {
+    const file = path.join(path.dirname(statePath), PROJECT_FILES.style.file);
+    let mode = REVIEW_MODES[0];
+    if (fs.existsSync(file)) {
+      try { mode = JSON.parse(fs.readFileSync(file, 'utf8')).review_mode ?? mode; } catch { console.error(`${file} is not valid JSON`); return 1; }
+    }
+    if (!REVIEW_MODES.includes(mode)) { console.error(`${file}: review_mode must be ${REVIEW_MODES.join(' or ')}, not "${mode}"`); return 1; }
+    console.log(mode);
+    return 0;
+  }
+
   if (cmd === 'mode') {
     console.log(loadState(statePath).runMode);
     return 0;
@@ -896,7 +912,7 @@ function runCli(argv) {
     return 0;
   }
 
-  console.error('Usage: state.js <init|check|brief|merge|decide|resolve|phase|set-mode|mode|assume|archive|prd-status|review-gate|style|refs> [args] [--path <state.md>]');
+  console.error('Usage: state.js <init|check|brief|merge|decide|resolve|phase|set-mode|mode|review-mode|assume|archive|prd-status|review-gate|style|refs> [args] [--path <state.md>]');
   return 1;
 }
 

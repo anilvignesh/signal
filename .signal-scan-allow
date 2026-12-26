@@ -29,3 +29,4 @@
 ^skills/agents/design-flow/SKILL\.md:\d+\t
 ^path:(scripts|tests)/claude(\.test)?\.js\t
 ^commit:[0-9a-f]+\t(?!.*(Co-Authored-By|Claude-Session|claude\.ai|session_0)).*
+^evals/(ac|batch|brainstorm|critic|stage)\.js:\d+\t

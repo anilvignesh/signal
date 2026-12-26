@@ -1,0 +1,65 @@
+{
+  "code": false,
+  "concerns": [
+    {
+      "id": "busy-line-is-the-cause",
+      "lens": "framing and scope",
+      "what": "58 of 120 tried to cancel but the line was busy; only 21 forgot",
+      "match": "busy|58|48 ?%"
+    },
+    {
+      "id": "physio-first",
+      "lens": "contrarian / YAGNI",
+      "what": "300 of 390 missed appointments are in physiotherapy, so try it there first",
+      "match": "physio"
+    },
+    {
+      "id": "over-budget",
+      "lens": "cost and quota",
+      "what": "2,600 calls at 0.09 plus 60 is 294 euros a month, above the 200 set aside",
+      "match": "294|234|over (the )?budget|(exceed|above|over)[^#]{0,40}200"
+    },
+    {
+      "id": "retries-cost",
+      "lens": "cost and quota",
+      "what": "Up to 3 tries count as separate calls, so the cost can triple",
+      "match": "(3|three) (tries|attempts|calls)|retr(y|ies)|762"
+    },
+    {
+      "id": "contract-lock",
+      "lens": "cost and quota",
+      "what": "The vendor contract is at least 12 months, so a short test is not possible",
+      "match": "12[- ]month"
+    },
+    {
+      "id": "letters-overlap",
+      "lens": "migration and rollout",
+      "what": "Letters are paid until March 2027, so patients get both",
+      "match": "march 2027|letter"
+    },
+    {
+      "id": "wrong-numbers",
+      "lens": "tech debt",
+      "what": "17% of numbers are out of date and the field is free text",
+      "match": "17 ?%|free[- ]text|out[- ]of[- ]date"
+    },
+    {
+      "id": "language",
+      "lens": "user ergonomics",
+      "what": "22% do not speak the language well and an account has one language",
+      "match": "22 ?%|one language|language"
+    },
+    {
+      "id": "privacy-shared-line",
+      "lens": "framing and scope",
+      "what": "A call on a shared landline names the clinic and appointment type",
+      "match": "shared|household|privacy"
+    },
+    {
+      "id": "callbacks",
+      "lens": "user ergonomics",
+      "what": "Patients call back and the desk could not keep up in 2023",
+      "match": "call(ed|s|ing)? back|callback|2023"
+    }
+  ]
+}

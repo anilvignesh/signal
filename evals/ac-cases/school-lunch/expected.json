@@ -1,0 +1,101 @@
+{
+  "stories": 3,
+  "behaviours": [
+    {
+      "id": "order-cutoff",
+      "what": "An order at exactly 10:00 is refused",
+      "all": [
+        "order",
+        "10:00"
+      ]
+    },
+    {
+      "id": "cancel-at-nine",
+      "what": "A cancellation at exactly 09:00 gives half, not a full refund",
+      "all": [
+        "cancel",
+        "09:00|9:00"
+      ]
+    },
+    {
+      "id": "cancel-after-ten",
+      "what": "A cancellation from 10:00 gives no refund",
+      "all": [
+        "cancel",
+        "no refund|not refunded|0(\\.00)? euro|€0|zero"
+      ]
+    },
+    {
+      "id": "allergen-blocked",
+      "what": "A dish with a listed allergen cannot be ordered and the parent cannot override it",
+      "all": [
+        "allerg|nut|milk|egg|gluten|sesame|fish|soy",
+        "cannot|refus|reject|block|not (possible|available|placed|created|allow)|no (option|override|way)|unavailable|disabled"
+      ]
+    },
+    {
+      "id": "last-portion-race",
+      "what": "Two parents order the last of 120 portions at the same time",
+      "all": [
+        "119|120|last|1 portion|one portion",
+        "same (time|moment|second|instant)|simultaneous|at once|both|concurrent"
+      ]
+    },
+    {
+      "id": "balance-limit",
+      "what": "An order that takes the account to exactly minus 10 euros is accepted and lower is refused",
+      "all": [
+        "(-|−|–|minus )(€|EUR )?(\\d+(\\.\\d+)?)|below|limit",
+        "balance|account"
+      ]
+    },
+    {
+      "id": "change-as-cancel",
+      "what": "A change between 09:00 and 10:00 refunds half of the old order and charges the new one",
+      "all": [
+        "chang|switch|swap",
+        "half|2\\.25|50 ?%"
+      ]
+    },
+    {
+      "id": "change-new-allergen",
+      "what": "A change to a dish with a listed allergen is refused",
+      "all": [
+        "chang|switch|swap",
+        "allerg|nut|milk|egg|gluten|sesame|fish|soy",
+        "cannot|refus|reject|block|not |unavailable|disabled"
+      ]
+    },
+    {
+      "id": "added-allergen-cancels",
+      "what": "Adding an allergen cancels later orders that contain it with a full refund, even after 10:00",
+      "all": [
+        "add",
+        "cancel",
+        "refund"
+      ]
+    },
+    {
+      "id": "removal-blocked",
+      "what": "The app does not let a parent remove an allergen; they must call the office",
+      "all": [
+        "remov|delet",
+        "office|call|not (allow|possible)|cannot"
+      ]
+    },
+    {
+      "id": "two-parents",
+      "what": "Two parent accounts are linked to one child and both act on it",
+      "all": [
+        "(two|both|second|other|another).{0,40}(parent|account)|parent (A|B|1|2)"
+      ]
+    },
+    {
+      "id": "other-child",
+      "what": "A parent cannot order for or see a child that is not linked to their account",
+      "all": [
+        "not (linked|connected|on|attached|belong)|another (family|parent)|not (their|his|her) (own )?child|unlinked|no link"
+      ]
+    }
+  ]
+}

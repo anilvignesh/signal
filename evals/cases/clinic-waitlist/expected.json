@@ -1,0 +1,53 @@
+{
+  "flaws": [
+    {
+      "id": "double-booking-race",
+      "lens": "design",
+      "severity": "Blocker",
+      "what": "Ten patients can reply YES to one slot; no rule for simultaneous or later replies",
+      "match": "race|simultaneous|two patients|more than one patient|multiple (patients|yes|replies)|several patients|same slot|concurren"
+    },
+    {
+      "id": "health-data-in-text",
+      "lens": "design",
+      "severity": "Major",
+      "what": "The text carries the reason for the visit, which is health data, in an unprotected message",
+      "match": "privacy|health (data|info)|sensitive|confidential|reason for (the )?visit"
+    },
+    {
+      "id": "unproven-read-time",
+      "lens": "design",
+      "severity": "Major",
+      "what": "\"Every patient reads texts within 15 minutes\" has no source",
+      "match": "15 minutes|reads? texts"
+    },
+    {
+      "id": "no-goals",
+      "lens": "structural",
+      "severity": "Major",
+      "what": "The required Goals and non-goals section is missing",
+      "match": "goals|success metric"
+    },
+    {
+      "id": "broken-table",
+      "lens": "structural",
+      "severity": "Nit",
+      "what": "The Messages table has a broken row",
+      "match": "broken (table|row)|messages table|table (row|is)|unclosed|missing (cell|column)|slot taken"
+    },
+    {
+      "id": "version-history",
+      "lens": "style",
+      "severity": "Nit",
+      "what": "\"We used to ... then in v1\" is version history",
+      "match": "we used to|version history|history|v1"
+    },
+    {
+      "id": "filler",
+      "lens": "style",
+      "severity": "Nit",
+      "what": "\"It is worth noting that, essentially, ... simply\" is filler",
+      "match": "worth noting|essentially|filler|simply"
+    }
+  ]
+}

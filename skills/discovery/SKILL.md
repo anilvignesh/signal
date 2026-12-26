@@ -1,6 +1,6 @@
 ---
 name: discovery
-description: Runs the frame stage: inventory, research, then six brainstorm lenses, ending in .pm/concepts_brief.md.
+description: Runs the frame stage: inventory, research, then one brainstorm agent, ending in .pm/concepts_brief.md.
 ---
 
 # Discovery

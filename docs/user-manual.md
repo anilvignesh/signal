@@ -56,7 +56,7 @@ It creates a `.pm/` folder:
 | File | Holds |
 |---|---|
 | `state.md` | What Signal knows about the product |
-| `style.json` | Banned words and document rules |
+| `style.json` | Banned words, document rules and the review mode |
 | `refs.json` | Your repos and the deployed code version |
 | `mistakes.md` | Rules learned from corrections |
 
@@ -141,6 +141,7 @@ Nothing is pushed before the second yes.
 | Build an already frozen PRD | `/eng v1` |
 | Resume a build | `/eng continue` |
 | Use the cheaper or stronger model for the whole run | add `--model fast` or `--model deep` |
+| Run each review stage through a separate agent, not the Director | add `--review synthesizer` to `/pm` (default: `direct`) |
 
 In `/pm` and `/eng`, each stage asks you: proceed, edit it yourself, or pause.
 

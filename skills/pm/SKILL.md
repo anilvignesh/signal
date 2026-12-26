@@ -59,11 +59,13 @@ For a new feature or version, run these stages in order. Each stage names its ph
 2. **frame** (phase `Frame — <topic>`). You run it inline.
    1. Dispatch `inventory`. Read `.pm/existing.md`.
    2. Run `research` for each lens the idea needs. When a finding needs a fact about the existing system, dispatch `ground`.
-   3. Brainstorm. In auto mode, skip the question and run the lenses. Otherwise ask the user once: "Ready to run the six lenses?" Spawn nothing until they say yes. Then dispatch `review-synthesizer stage=brainstorm` with `target=.pm/concepts_brief.md`. It runs the lenses contrarian/YAGNI, user ergonomics, cost and quota, tech debt, framing and scope, migration and rollout, plus observability only when code is in scope.
+   3. Brainstorm. In auto mode, skip the question. Otherwise ask the user once: "Ready to brainstorm the idea?" Spawn nothing until they say yes. Then dispatch `brainstorm` with the idea in one paragraph, the paths `.pm/existing.md`, `.pm/research/*.md` and `.pm/evidence.md` when present, whether code is in scope, and the output `.pm/concepts_brief.md`. Pass nothing else: no conversation, no reasoning. It covers contrarian/YAGNI, user ergonomics, cost and quota, tech debt, framing and scope, migration and rollout, plus observability only when code is in scope.
    4. Show the brief. Checkpoint `discovery-synthesis` confirms it.
 3. **draft** (phase `Draft — <version>`). Run `prd` inline. It reads `.pm/concepts_brief.md` first and writes `.pm/prd-draft/prd.md` section by section, then acceptance criteria through `ac-agent`.
 4. **review** (phase `Review — <stage>`). Run the stages `zoom-out`, `comprehension`, `critic`, `readiness`, in that order, never in parallel with each other. Reviewers inside a stage run in parallel. Per stage:
-   1. Dispatch `review-synthesizer stage=<stage>` on `.pm/prd-draft/prd.md`. Read the report it names.
+   1. Run the stage on `.pm/prd-draft/prd.md` in the review mode. The mode is the user's `--review direct|synthesizer` for this run, or else the output of `node ~/.signal/root/scripts/state.js review-mode`. Say which one you use at the first stage.
+      - `direct` (default): follow `skills/review-stage/SKILL.md` yourself with `stage=<stage>`. You dispatch the reviewers and write the report.
+      - `synthesizer`: dispatch `review-synthesizer stage=<stage>`. It dispatches the same reviewers and writes the report. Read the report it names.
    2. In auto mode, take `proceed`. Otherwise ask the user for the gate: proceed, edit myself, or pause.
       - proceed: run `skills/resolve/SKILL.md` in the main thread on the report, then the next stage.
       - edit myself: wait for their edits, then run the same stage once more. This is the stage's one re-audit. If the user chooses it a second time, treat it as proceed.

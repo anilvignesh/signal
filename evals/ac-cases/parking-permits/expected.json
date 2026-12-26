@@ -1,0 +1,97 @@
+{
+  "stories": 3,
+  "behaviours": [
+    {
+      "id": "third-permit",
+      "what": "A third permit for an address with 2 permits is refused",
+      "all": [
+        "2 (active |valid |approved |existing |paid )*permits|third|two (active |valid )*permits|maximum"
+      ]
+    },
+    {
+      "id": "same-address-race",
+      "what": "Two residents of one address apply for the last permit at the same time",
+      "all": [
+        "address|household",
+        "same (time|moment|second|instant)|simultaneous|at once|both|concurrent"
+      ]
+    },
+    {
+      "id": "lapsed-not-counted",
+      "what": "A refused or lapsed application does not count towards the 2 permits",
+      "all": [
+        "refused|rejected|lapsed",
+        "count|2 permits|1 (active|approved|valid|paid)|one (active|approved|valid|paid)|approved|accepted"
+      ]
+    },
+    {
+      "id": "car-elsewhere",
+      "what": "A car registered at another address is refused",
+      "all": [
+        "regist",
+        "another address|different address|other address|not (registered )?(at|to)|does not match|elsewhere"
+      ]
+    },
+    {
+      "id": "register-down",
+      "what": "The car register does not answer, for example on Sunday from 02:00 to 04:00",
+      "all": [
+        "register",
+        "maintenance|unavailable|down|time(s|d)?[- ]?out|Sunday|not (respond|answer|reach)|02:|03:"
+      ]
+    },
+    {
+      "id": "payment-day-14",
+      "what": "A permit paid on day 14 is valid and it lapses after that",
+      "all": [
+        "14|15|laps",
+        "pa(y|id)"
+      ]
+    },
+    {
+      "id": "third-plate-change",
+      "what": "A third plate change in one calendar year is refused",
+      "all": [
+        "(2|two|twice|third).{0,60}(chang|time|this year|in 20)|chang.{0,60}(2|two|twice|third)",
+        "plate|car"
+      ]
+    },
+    {
+      "id": "valid-from-midnight",
+      "what": "The old plate stays valid until midnight and the new one is valid from then",
+      "all": [
+        "midnight|00:00|23:59"
+      ]
+    },
+    {
+      "id": "passes-used-up",
+      "what": "The 31st visitor pass in a year is refused",
+      "all": [
+        "30|31st|no (visitor )?passes|0 (visitor )?passes|last pass"
+      ]
+    },
+    {
+      "id": "no-carry-over",
+      "what": "Unused passes are not carried into the next year",
+      "all": [
+        "carr(y|ied)|1 January|new year|January 1|01-01|resets?",
+        "pass"
+      ]
+    },
+    {
+      "id": "pass-over-new-year",
+      "what": "A pass started on 31 December runs 24 hours and counts for the old year",
+      "all": [
+        "31 December|December 31|12-31"
+      ]
+    },
+    {
+      "id": "last-pass-race",
+      "what": "Two people start the last visitor pass at the same time",
+      "all": [
+        "pass",
+        "same (time|moment|second|instant)|simultaneous|at once|both|concurrent"
+      ]
+    }
+  ]
+}

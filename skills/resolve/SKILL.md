@@ -27,7 +27,7 @@ Run in the main thread, in the session that wrote the document. You hold the aut
    - CONTEST: agree with the contest, or overrule it and apply a fix.
    Offer "accept all proposed fixes" once, before the item loop.
 5. Apply only what the user accepted, in one batch, to the target. Then set each `Status:` to `fixed` (edit applied), `contested` (user agreed), `accepted` (user confirmed no change) or leave `open`.
-6. Re-audit: run the same stage once more with the review-synthesizer. Stop after that one re-audit. Add each new finding to the resolve file as `Status: open`, and give it to the user as an open question. Do not loop again. `state.js review-gate` reads these statuses before the freeze.
+6. Re-audit: run the same stage once more, in the same review mode as the first time. Stop after that one re-audit. Add each new finding to the resolve file as `Status: open`, and give it to the user as an open question. Do not loop again. `state.js review-gate` reads these statuses before the freeze.
 
 ## Rules
 

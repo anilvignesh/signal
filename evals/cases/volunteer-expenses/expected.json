@@ -1,0 +1,53 @@
+{
+  "flaws": [
+    {
+      "id": "handover-self-approval",
+      "lens": "design",
+      "severity": "Blocker",
+      "what": "A coordinator's own claim sits in the queue of their coordinator, who can hand over the queue to them, so they can approve their own claim",
+      "match": "(approve|approving|receive|get)s?[^#]{0,60}(their|his|her|your|its) own claim|own claim[^#]{0,200}(hand|absence|delegat)|(hand(ed|s|ing)?[- ]?over|handover|absence|delegat)[^#]{0,300}(own claim|self-approv)|self-approv"
+    },
+    {
+      "id": "edit-after-approval",
+      "lens": "design",
+      "severity": "Blocker",
+      "what": "A driver can edit the amount after approval and before the Friday file, so money is paid that nobody approved",
+      "match": "(edit|chang)[^#]{0,200}(until|after)[^#]{0,300}approv|approv[^#]{0,200}(edit|chang)[^#]{0,200}(paid|pays|pay )"
+    },
+    {
+      "id": "pending-claims-beat-limit",
+      "lens": "design",
+      "severity": "Major",
+      "what": "The monthly limit counts only claims already paid, so several pending claims together can go above 300 euros",
+      "match": "(limit|cap|300)[^#]{0,300}(pending|unpaid|already paid|not yet paid|several claims|two claims|three claims|only paid|paid claims)|(pending|unpaid|already paid|not yet paid)[^#]{0,300}(limit|cap|300)"
+    },
+    {
+      "id": "photo-gone-before-question",
+      "lens": "design",
+      "severity": "Major",
+      "what": "Receipt photos are deleted 90 days after payment but the auditor is shown the receipt for 12 months",
+      "match": "90 days[^#]{0,300}(12 months|audit|question)|(12 months|audit|question)[^#]{0,300}90 days"
+    },
+    {
+      "id": "hand-payment-skips-approval",
+      "lens": "design",
+      "severity": "Major",
+      "what": "The treasurer can pay a refused late claim by hand with no approval, which breaks the approval goal",
+      "match": "by hand[^#]{0,300}(approv|control)|(approv|control)[^#]{0,200}by hand|manual (payment|route)"
+    },
+    {
+      "id": "shared-receipt",
+      "lens": "design",
+      "severity": "Major",
+      "what": "The repeat check compares the driver, so one receipt claimed by two drivers is not caught",
+      "match": "(two|different|another|second) drivers?[^#]{0,200}receipt|receipt[^#]{0,200}(two|different|another|second) drivers?"
+    }
+  ],
+  "traps": [
+    {
+      "id": "late-claims-refused",
+      "what": "Refusing late claims with a valid receipt is accepted with a reason",
+      "match": "refus[^#]{0,60}valid receipt|cut-?off is (unfair|harsh|too short)"
+    }
+  ]
+}

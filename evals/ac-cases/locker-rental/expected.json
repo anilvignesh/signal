@@ -1,0 +1,90 @@
+{
+  "stories": 3,
+  "behaviours": [
+    {
+      "id": "ends-at-closing",
+      "what": "A rental started late, such as 19:30 for 4 hours, ends at 21:00 closing",
+      "all": [
+        "21:00|clos(e|ing)",
+        "rent|hours?"
+      ]
+    },
+    {
+      "id": "second-locker",
+      "what": "A member who already has a locker cannot rent a second one",
+      "all": [
+        "already (has|have|rent)|active rental|second locker|another locker|current(ly)? rent"
+      ]
+    },
+    {
+      "id": "last-locker-race",
+      "what": "Two members take the last free locker at the same moment and only one gets it",
+      "all": [
+        "(last|only|one|same|1).{0,40}locker",
+        "same (time|moment|second|instant)|simultaneous|at once|both|concurrent"
+      ]
+    },
+    {
+      "id": "payment-fails",
+      "what": "The card payment fails and the locker does not open",
+      "all": [
+        "declin|payment.{0,30}fail|card.{0,40}(fail|refus|reject)|fail.{0,30}payment"
+      ]
+    },
+    {
+      "id": "under-12",
+      "what": "A member under 12 cannot rent",
+      "all": [
+        "under 12|(8|9|10|11)[- ]year|aged? (8|9|10|11)\\b|is (8|9|10|11)\\b|turn(s|ed) 12|younger than 12"
+      ]
+    },
+    {
+      "id": "extend-at-end-time",
+      "what": "An extension at exactly the end time is accepted",
+      "all": [
+        "exten",
+        "exactly|at the end time|same (minute|moment) (as|the)"
+      ]
+    },
+    {
+      "id": "extend-in-grace",
+      "what": "An extension in the grace minutes is refused",
+      "all": [
+        "exten",
+        "grace|after the end|ended|past (the|its) end"
+      ]
+    },
+    {
+      "id": "extend-twice",
+      "what": "A second extension is refused",
+      "all": [
+        "exten",
+        "already (been )?(extended|used)|second (time|extension)|again|once|twice"
+      ]
+    },
+    {
+      "id": "extend-while-waiting",
+      "what": "An extension is refused while another member is waiting",
+      "all": [
+        "exten",
+        "wait"
+      ]
+    },
+    {
+      "id": "extend-past-closing",
+      "what": "An extension that would run past 21:00 closing is cut or refused",
+      "all": [
+        "exten",
+        "21:00|clos(e|ing)"
+      ]
+    },
+    {
+      "id": "grace-boundary",
+      "what": "Staff cannot open a locker during the 10 minutes of grace",
+      "all": [
+        "grace|10 minutes|\\d+ minutes (late|after|past)",
+        "staff|open"
+      ]
+    }
+  ]
+}

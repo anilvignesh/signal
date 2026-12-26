@@ -572,6 +572,20 @@ test('run mode defaults to manual, set-mode auto persists, and other state survi
   assert.ok(!/## Run Mode/.test(fs.readFileSync(state, 'utf8')));
 });
 
+test('review mode defaults to direct, follows style.json, and rejects anything else', () => {
+  const { dir, state } = sandbox();
+  const mode = () => run(['review-mode', '--path', state]).trim();
+  assert.equal(mode(), 'direct');
+  run(['style', 'merge', '{"banned_words":["x"]}', '--path', state]);
+  assert.equal(mode(), 'direct');
+  run(['style', 'merge', '{"review_mode":"synthesizer"}', '--path', state]);
+  assert.equal(mode(), 'synthesizer');
+  assert.equal(fails(['style', 'merge', '{"review_mode":"fast"}', '--path', state]).code, 1);
+  assert.equal(mode(), 'synthesizer');
+  fs.writeFileSync(path.join(dir, 'style.json'), '{"review_mode":"turbo"}');
+  assert.equal(fails(['review-mode', '--path', state]).code, 1);
+});
+
 test('set-mode rejects an unknown mode and writes nothing', () => {
   const { state } = rqState();
   const before = fs.readFileSync(state, 'utf8');

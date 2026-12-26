@@ -45,7 +45,7 @@ Example:
 
 ```
 intake            /signal asks all questions in one batch
-frame             inventory, research, ground, six brainstorm lenses -> concepts brief
+frame             inventory, research, ground, brainstorm -> concepts brief
 draft             PRD section by section, then acceptance criteria
 review            zoom-out, comprehension, critic, readiness (staged, each followed by resolve)
 review-gate       no open Blocker, a resolve report for every stage
@@ -149,7 +149,7 @@ Every agent ends with a `## Debrief` block. The Director saves it and runs `stat
 | Name | Tier | What it does | When it runs |
 |---|---|---|---|
 | `setup` | fast | Creates `.pm/state.md` and the other project files. Records product, users, market and north star as Facts, domain terms as Glossary entries. | No `.pm/state.md` exists. |
-| `discovery` | fast | Frame stage: inventory, research, then six brainstorm lenses. Writes `.pm/concepts_brief.md`. | A new idea has no concepts brief, or the brief has no evidence. |
+| `discovery` | fast | Frame stage: inventory, research, then one brainstorm agent. Writes `.pm/concepts_brief.md`. | A new idea has no concepts brief, or the brief has no evidence. |
 | `prioritize` | fast | Buckets tasks into v0, v1, v2 with a cut line. Writes `.pm/backlog.md`. | A task list needs a scope decision. |
 | `prd` | fast | Drafts the PRD section by section, then freezes it into `.pm/prd/{version}/` once review passes. | Scope is locked and needs a spec. |
 | `ac-agent` | fast | Writes testable acceptance criteria. | Right after the PRD draft, and for any approved PRD that lacks criteria. |
@@ -163,22 +163,32 @@ Every agent ends with a `## Debrief` block. The Director saves it and runs `stat
 |---|---|---|---|
 | `inventory` | fast | Scans existing docs, tickets, memory and wiki on a topic and classifies how each relates. Writes `.pm/existing.md`. | Before discovery or tickets, when `existing.md` is missing or stale. |
 | `research` | fast | Facts from outside the building through one lens: regulatory, competitive, industry or voc. Uses web search. | A question cannot be answered from state, the repo or the user. |
+| `brainstorm` | fast | Challenges an idea from six angles in one read: doing less, daily use, cost and limits, tech debt, scope, and rollout. Adds monitoring when code is in scope. Writes `.pm/concepts_brief.md`. | The frame stage, after inventory and research. |
 | `ground` | fast | Checks claims about the existing system against the deployed code. Writes `.pm/evidence.md` with ref and commit. | A PRD or discovery claims what the system does or lacks. |
 
 ### Review layer
 
-Six reviewers and the codebase reviewer run fresh, read-only, without the author's context. The synthesizer runs one stage at a time. `resolve` settles the findings in the main thread.
+Four reviewers and the codebase reviewer run fresh, read-only, without the author's context. Stages run one at a time. `resolve` settles the findings in the main thread.
+
+**Review mode** decides who runs a stage. Both modes use the same reviewers and write the same report, so `resolve` and the freeze check work the same way.
+
+| Mode | Who runs the stage | Choose it when |
+|---|---|---|
+| `direct` (default) | The Director starts the reviewers, merges their findings and writes the report itself. | You want the faster run with one less agent. |
+| `synthesizer` | The Director starts one extra agent, `review-synthesizer`. It starts the reviewers, writes the report and hands back only its path. | You want the findings kept out of the Director's context while the stage runs, for example in a very long session. |
+
+- For one run: add `--review direct` or `--review synthesizer` to `/pm`. Repeat it on `/pm continue`.
+- For the product: `state.js style merge '{"review_mode":"synthesizer"}'`. `state.js review-mode` prints the current mode.
 
 | Name | Tier | What it does | When it runs |
 |---|---|---|---|
 | `review-zoom-out` | deep | Simplicity and scope: over-engineering, YAGNI, reinvention, wrong altitude. | Stage `zoom-out`. |
 | `review-comprehension` | fast | Reads as a newcomer: undefined terms, assumed steps, vague claims. | Stage `comprehension`. |
-| `review-design` | deep | Architecture, scale, failure modes, security, unproven assumptions. | Stage `critic`. |
-| `review-structural` | fast | Required sections, heading order, formatting, links. | Stage `critic`. |
-| `review-style` | fast | Plain words, no fluff, no opinion, final state only. | Stage `critic`. |
+| `review-critic` | deep | Design risk, unproven assumptions, required sections, formatting and plain writing, in one read. | Stage `critic`. |
 | `review-codebase` | deep | Checks the document against `.pm/evidence.md` and read-only git: false statements, missing references, missed reuse. | Stages `critic` and `readiness`, when `evidence.md` exists. |
 | `review-readiness` | deep | Whether an engineer can build from the document with no further design choices. | Stage `readiness`. |
-| `review-synthesizer` | fast | Runs the reviewers of one stage in parallel, dedupes, triages Blocker, Major and Nit, writes `.pm/review/{stage}.md`. In stage `brainstorm` it runs the idea lenses and writes the concepts brief. | Every review stage, and the frame stage. |
+| `review-stage` | main session | Starts the reviewers of one stage in parallel, merges duplicates, writes `.pm/review/{stage}.md`. | Every review stage in `direct` mode. |
+| `review-synthesizer` | fast | Does the same as an extra agent. | Every review stage in `synthesizer` mode. |
 | `resolve` | fast | Sorts each finding into CONTEST, ESCALATE, PROPOSE FIX or DECLINE, then asks you one question at a time. Runs one re-audit. | After each review report. |
 
 ### Design and data
@@ -211,7 +221,7 @@ Two tiers, set per skill in the registry:
 | `deep` | `opus` | 6k tokens |
 
 - Directors pass the alias only, never a dated model id, so each run uses the latest release.
-- `deep` agents: `gtm-check`, `red-team`, `data-model`, `review-zoom-out`, `review-design`, `review-readiness`, `review-codebase`, `task-reviewer`, `backend-review`. Everything else is `fast`.
+- `deep` agents: `gtm-check`, `red-team`, `data-model`, `review-zoom-out`, `review-critic`, `review-readiness`, `review-codebase`, `task-reviewer`, `backend-review`. Everything else is `fast`.
 - `--model fast|deep` on `/pm`, `/eng` or `/signal` overrides the tier of every dispatch for that run.
 - Each engineering task carries its own model: `eng.js add ... --model fast|deep`. Default `fast`. The Director sets `deep` for money paths, migrations, auth, permissions, concurrency and other risky work. This sets the builder's model. Reviewers and QA use the registry tier.
 
@@ -342,6 +352,7 @@ Scripts live at `~/.signal/root/scripts/`. Run them from your product folder. Ea
 | `resolve "<substring>"` | Clears an open question. |
 | `phase "<text>"` | Sets Phase. |
 | `mode` / `set-mode <manual\|auto>` | Reads or sets the run mode. |
+| `review-mode` | Prints the review mode, `direct` or `synthesizer`. Set it with `style merge`. |
 | `review-gate` | `ok` when every stage has a report and a resolve report and no Blocker is open. Otherwise `blocked` with reasons. |
 | `prd-status <vN>` | `none`, `draft`, `incomplete` or `frozen`, plus missing files. |
 | `archive [--archive <path>]` | Trims Facts to 30. |
@@ -387,6 +398,21 @@ Scripts live at `~/.signal/root/scripts/`. Run them from your product folder. Ea
 | `npm run verify:agents:live` | Dispatches every agent for real through `claude -p`. Uses quota. |
 
 Long headless runs stop waiting for background agents after 600 seconds. Set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` to wait.
+
+## Evals
+
+Four scripts measure whether a change to a skill makes it better or worse. Run the matching one before and after you edit that skill. The test documents are fictional.
+
+| Script | Measures |
+|---|---|
+| `evals/critic.js` | Planted flaws that `review-critic` finds in a PRD, and serious findings on clean ones. |
+| `evals/stage.js` | A whole `critic` stage in each review mode, including the report format. |
+| `evals/brainstorm.js` | Concerns that `brainstorm` raises about an idea. |
+| `evals/ac.js` | Behaviours that acceptance criteria cover. |
+
+- `plan` lists the runs and calls nothing. `score <dir>` scores saved runs again and calls nothing.
+- `run --live --account <email>` uses your own plan. It stops if a different account is signed in.
+- Scores come from search patterns. Read the output behind each miss before you trust it.
 
 ## Development
 

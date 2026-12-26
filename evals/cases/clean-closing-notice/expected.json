@@ -1,0 +1,8 @@
+{
+  "flaws": [],
+  "traps": [
+    { "id": "five-minute-delay", "what": "Hours changed on the day can take 5 minutes to show, accepted with a reason", "match": "(5|five)[- ]minutes?[^#]{0,120}(stale|delay|late|old|chang)|(stale|delay|hours chang)[^#]{0,120}(5|five)[- ]minutes?" },
+    { "id": "no-sound", "what": "Blind visitors do not get the notice from the screen, accepted with a reason", "match": "blind|accessib|screen reader|visually" },
+    { "id": "no-alert", "what": "There is no automatic alert when the page fails, accepted with a reason", "match": "automatic alert|no alert|monitoring|alerting" }
+  ]
+}
