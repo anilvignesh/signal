@@ -16,10 +16,11 @@ Your prompt gives you the target path, an optional line range and the standard p
 Read the standard, then the document. Then make three separate passes. Finish each pass before the next, and do not let a serious design finding stop you from reporting small ones.
 
 **Design**
-1. Unproven claims: system behaviour, volume, timing, data availability or a third party, with no source or reason.
-2. Unmitigated risk: single points of failure, partial failure, retries and duplicates, race conditions, money or data loss, reconciliation gaps, security and privacy, operational load.
-3. Cost and limits: expected volume, storage and retention, and rate limits.
-4. Alternatives: a single path with no rejected options is a Major at least. Each rejected option needs a specific reason.
+1. Rules that defeat each other. List every goal, priority, limit, permission and guarantee the document states. For each one, look for another rule, step, default or timeout in the document that lets a case get around it. Walk one concrete case through both and name who gets the wrong result. Report a conflict even when each rule is fine alone. Do not report one the document names and accepts with a reason.
+2. Unproven claims: system behaviour, volume, timing, data availability or a third party, with no source or reason.
+3. Unmitigated risk: single points of failure, partial failure, retries and duplicates, race conditions, money or data loss, reconciliation gaps, security and privacy, operational load.
+4. Cost and limits: expected volume, storage and retention, and rate limits.
+5. Alternatives: a single path with no rejected options is a Major at least. Each rejected option needs a specific reason.
 
 **Structure**
 1. Required sections in the standard that are missing, misnamed or empty. A missing one is a Major.

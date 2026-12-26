@@ -22,7 +22,7 @@ test('scoreRun reports found, missed and unmatched serious findings, and ignores
 
 test('every case is well formed, every pattern matches its own description, and one case is clean', () => {
   const cases = loadCases();
-  assert.equal(cases.length, 5);
+  assert.equal(cases.length, 6);
   assert.equal(cases.filter(c => c.expected.flaws.length === 0).length, 1);
   for (const c of cases) {
     assert.ok(fs.readFileSync(c.prd, 'utf8').startsWith('# '), c.id);
@@ -34,10 +34,10 @@ test('every case is well formed, every pattern matches its own description, and 
   }
 });
 
-test('the default plan is 40 runs: 30 separate and 10 merged', () => {
+test('the default plan is 48 runs: 36 separate and 12 merged', () => {
   const runs = planRuns();
-  assert.equal(runs.filter(r => r.setup === 'separate').length, 30);
-  assert.equal(runs.filter(r => r.setup === 'merged').length, 10);
+  assert.equal(runs.filter(r => r.setup === 'separate').length, 36);
+  assert.equal(runs.filter(r => r.setup === 'merged').length, 12);
   assert.throws(() => planRuns({ only: 'nope' }), /unknown case/);
 });
 

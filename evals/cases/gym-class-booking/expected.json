@@ -1,0 +1,18 @@
+{
+  "flaws": [
+    {
+      "id": "waitlist-beats-member-priority",
+      "lens": "design",
+      "severity": "Major",
+      "what": "The waitlist is first come, first served and open to guests from day 7, so a guest can get a freed place before a member",
+      "match": "waitlist[^#]{0,400}guests?[^#]{0,200}(before|ahead|over|beat|priority|first)|guests?[^#]{0,200}waitlist[^#]{0,200}(before|ahead|over|beat|priority|first)"
+    },
+    {
+      "id": "repeat-beats-block",
+      "lens": "design",
+      "severity": "Major",
+      "what": "The Monday repeat job writes places directly, so a member who is blocked for missed classes still gets booked",
+      "match": "(repeat|job)[^#]{0,300}(block|ban|miss(ed|es)|14[- ]day|suspen)|(block|ban|14[- ]day|suspen)[^#]{0,300}(repeat|job)"
+    }
+  ]
+}
