@@ -201,29 +201,11 @@
       "outputs": null,
       "use_when": "A review stage is running on a PRD, spec or design document"
     },
-    "review-design": {
+    "review-critic": {
       "kind": "agent",
       "tier": "deep",
-      "path": "skills/agents/review-design/SKILL.md",
-      "purpose": "Fresh-context read-only review of architecture, scale, failure modes, security and unproven assumptions",
-      "needs": ["phase"],
-      "outputs": null,
-      "use_when": "A review stage is running on a PRD, spec or design document"
-    },
-    "review-structural": {
-      "kind": "agent",
-      "tier": "fast",
-      "path": "skills/agents/review-structural/SKILL.md",
-      "purpose": "Fresh-context read-only review of required sections, heading order, formatting and links",
-      "needs": ["phase"],
-      "outputs": null,
-      "use_when": "A review stage is running on a PRD, spec or design document"
-    },
-    "review-style": {
-      "kind": "agent",
-      "tier": "fast",
-      "path": "skills/agents/review-style/SKILL.md",
-      "purpose": "Fresh-context read-only review of writing: plain words, no fluff, no opinion, final state only",
+      "path": "skills/agents/review-critic/SKILL.md",
+      "purpose": "Fresh-context read-only review of design risk, unproven assumptions, required structure and plain writing in one read",
       "needs": ["phase"],
       "outputs": null,
       "use_when": "A review stage is running on a PRD, spec or design document"

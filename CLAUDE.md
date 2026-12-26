@@ -34,9 +34,7 @@ This file is an index. Read a skill's file only when you need it. `skills/regist
 - `inventory` (skills/agents/inventory/SKILL.md): Scans existing docs, tickets, memory and wiki on a topic and classifies how each relates, before anything new is written.
 - `review-zoom-out` (skills/agents/review-zoom-out/SKILL.md): Fresh-context read-only review of simplicity and scope: over-engineering, YAGNI, reinvention, wrong altitude.
 - `review-comprehension` (skills/agents/review-comprehension/SKILL.md): Fresh-context read-only review as a newcomer: undefined terms, assumed steps, vague claims.
-- `review-design` (skills/agents/review-design/SKILL.md): Fresh-context read-only review of architecture, scale, failure modes, security and unproven assumptions.
-- `review-structural` (skills/agents/review-structural/SKILL.md): Fresh-context read-only review of required sections, heading order, formatting and links.
-- `review-style` (skills/agents/review-style/SKILL.md): Fresh-context read-only review of writing: plain words, no fluff, no opinion, final state only.
+- `review-critic` (skills/agents/review-critic/SKILL.md): Fresh-context read-only review of design risk, unproven assumptions, required structure and plain writing in one read.
 - `review-readiness` (skills/agents/review-readiness/SKILL.md): Fresh-context read-only review of whether an engineer can build from the document with no further design choices.
 - `review-codebase` (skills/agents/review-codebase/SKILL.md): Fresh-context read-only check of the document against .pm/evidence.md and read-only git: false statements, missing references, missed reuse.
 - `review-synthesizer` (skills/agents/review-synthesizer/SKILL.md): Runs the reviewers of one stage in parallel, dedupes, triages Blocker, Major and Nit, writes the stage report and returns only its path; stage brainstorm runs the six idea lenses and writes the concepts brief.

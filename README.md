@@ -167,15 +167,13 @@ Every agent ends with a `## Debrief` block. The Director saves it and runs `stat
 
 ### Review layer
 
-Six reviewers and the codebase reviewer run fresh, read-only, without the author's context. The synthesizer runs one stage at a time. `resolve` settles the findings in the main thread.
+Four reviewers and the codebase reviewer run fresh, read-only, without the author's context. The synthesizer runs one stage at a time. `resolve` settles the findings in the main thread.
 
 | Name | Tier | What it does | When it runs |
 |---|---|---|---|
 | `review-zoom-out` | deep | Simplicity and scope: over-engineering, YAGNI, reinvention, wrong altitude. | Stage `zoom-out`. |
 | `review-comprehension` | fast | Reads as a newcomer: undefined terms, assumed steps, vague claims. | Stage `comprehension`. |
-| `review-design` | deep | Architecture, scale, failure modes, security, unproven assumptions. | Stage `critic`. |
-| `review-structural` | fast | Required sections, heading order, formatting, links. | Stage `critic`. |
-| `review-style` | fast | Plain words, no fluff, no opinion, final state only. | Stage `critic`. |
+| `review-critic` | deep | Design risk, unproven assumptions, required sections, formatting and plain writing, in one read. | Stage `critic`. |
 | `review-codebase` | deep | Checks the document against `.pm/evidence.md` and read-only git: false statements, missing references, missed reuse. | Stages `critic` and `readiness`, when `evidence.md` exists. |
 | `review-readiness` | deep | Whether an engineer can build from the document with no further design choices. | Stage `readiness`. |
 | `review-synthesizer` | fast | Runs the reviewers of one stage in parallel, dedupes, triages Blocker, Major and Nit, writes `.pm/review/{stage}.md`. In stage `brainstorm` it runs the idea lenses and writes the concepts brief. | Every review stage, and the frame stage. |
@@ -211,7 +209,7 @@ Two tiers, set per skill in the registry:
 | `deep` | `opus` | 6k tokens |
 
 - Directors pass the alias only, never a dated model id, so each run uses the latest release.
-- `deep` agents: `gtm-check`, `red-team`, `data-model`, `review-zoom-out`, `review-design`, `review-readiness`, `review-codebase`, `task-reviewer`, `backend-review`. Everything else is `fast`.
+- `deep` agents: `gtm-check`, `red-team`, `data-model`, `review-zoom-out`, `review-critic`, `review-readiness`, `review-codebase`, `task-reviewer`, `backend-review`. Everything else is `fast`.
 - `--model fast|deep` on `/pm`, `/eng` or `/signal` overrides the tier of every dispatch for that run.
 - Each engineering task carries its own model: `eng.js add ... --model fast|deep`. Default `fast`. The Director sets `deep` for money paths, migrations, auth, permissions, concurrency and other risky work. This sets the builder's model. Reviewers and QA use the registry tier.
 

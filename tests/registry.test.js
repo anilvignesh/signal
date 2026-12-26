@@ -185,7 +185,7 @@ test('every registry entry declares a tier of fast or deep', () => {
   for (const [name, e] of entries) {
     assert.ok(['fast', 'deep'].includes(e.tier), `${name}: bad tier "${e.tier}"`);
   }
-  const deep = ['red-team', 'data-model', 'review-zoom-out', 'review-design', 'review-readiness', 'review-codebase', 'task-reviewer', 'backend-review', 'gtm-check'];
+  const deep = ['red-team', 'data-model', 'review-zoom-out', 'review-critic', 'review-readiness', 'review-codebase', 'task-reviewer', 'backend-review', 'gtm-check'];
   for (const [name, e] of entries) assert.equal(e.tier, deep.includes(name) ? 'deep' : 'fast', `${name}: wrong tier`);
 });
 
@@ -244,8 +244,8 @@ test('discovery, tickets, prd and pm wire in the new gates', () => {
 });
 
 test('review agents, synthesizer and resolve are registered with a SKILL.md and a Debrief block', () => {
-  const reviewers = ['review-zoom-out', 'review-comprehension', 'review-design', 'review-structural',
-    'review-style', 'review-readiness', 'review-codebase'];
+  const reviewers = ['review-zoom-out', 'review-comprehension', 'review-critic',
+    'review-readiness', 'review-codebase'];
   for (const n of [...reviewers, 'review-synthesizer']) {
     const e = registry.skills[n];
     assert.ok(e, `${n}: not in registry`);
@@ -268,8 +268,8 @@ test('review agents, synthesizer and resolve are registered with a SKILL.md and 
 
 test('reviewers are read-only, stateless and the codebase reviewer uses the evidence file', () => {
   const read = (n) => fs.readFileSync(path.join(ROOT, registry.skills[n].path), 'utf8');
-  for (const n of ['review-zoom-out', 'review-comprehension', 'review-design', 'review-structural',
-    'review-style', 'review-readiness', 'review-codebase']) {
+  for (const n of ['review-zoom-out', 'review-comprehension', 'review-critic',
+    'review-readiness', 'review-codebase']) {
     const t = read(n);
     for (const needle of ['Read-only', 'Fresh context', 'No chitchat', 'stateless']) {
       assert.ok(t.includes(needle), `${n} must mention "${needle}"`);

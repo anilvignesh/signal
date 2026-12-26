@@ -15,7 +15,7 @@ The Director gives you the target document path, an optional line range, and `st
 | --- | --- | --- |
 | zoom-out | review-zoom-out | skills/standards/zoom-out.md |
 | comprehension | review-comprehension | none |
-| critic | review-design, review-structural, review-style, review-codebase | skills/standards/feature-spec.md |
+| critic | review-critic, review-codebase | skills/standards/feature-spec.md |
 | readiness | review-readiness, review-codebase | skills/standards/implementation-readiness.md |
 
 If `stage` is `brainstorm`, go to Brainstorm mode. If `stage` is missing or not in the table, stop with Artifact `none` and an open question.

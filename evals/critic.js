@@ -16,15 +16,16 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 export const CASES = path.join(HERE, 'cases');
 
+// `separate` is the retired three-reviewer set-up, kept as the baseline.
 // Models follow the registry tiers: deep is opus, fast is sonnet.
 export const SETUPS = {
   separate: [
-    { name: 'review-design', model: 'opus', file: 'skills/agents/review-design/SKILL.md' },
-    { name: 'review-structural', model: 'sonnet', file: 'skills/agents/review-structural/SKILL.md' },
-    { name: 'review-style', model: 'sonnet', file: 'skills/agents/review-style/SKILL.md' },
+    { name: 'review-design', model: 'opus', file: 'evals/baseline/review-design/SKILL.md' },
+    { name: 'review-structural', model: 'sonnet', file: 'evals/baseline/review-structural/SKILL.md' },
+    { name: 'review-style', model: 'sonnet', file: 'evals/baseline/review-style/SKILL.md' },
   ],
   merged: [
-    { name: 'review-critic', model: 'opus', file: 'evals/candidates/review-critic/SKILL.md' },
+    { name: 'review-critic', model: 'opus', file: 'skills/agents/review-critic/SKILL.md' },
   ],
 };
 
