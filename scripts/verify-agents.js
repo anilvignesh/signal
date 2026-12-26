@@ -44,7 +44,7 @@ Red-team the rotation design
 // skill adds a `params` block without a matching entry here, that skill's
 // output path would keep an unresolved {placeholder} — see the explicit check
 // for that below, rather than silently letting it slip through unparameterised.
-const PARAMS = { research: { lens: 'regulatory' }, prd: { version: 'v0' }, 'ac-agent': { version: 'v0' }, 'ux-review': { target: 'README.md' }, 'review-synthesizer': { stage: 'zoom-out' }, resolve: { stage: 'zoom-out' } };
+const PARAMS = { research: { lens: 'regulatory' }, prd: { version: 'v0' }, 'ac-agent': { version: 'v0' }, 'ux-review': { target: 'README.md' }, 'review-stage': { stage: 'zoom-out' }, 'review-synthesizer': { stage: 'zoom-out' }, resolve: { stage: 'zoom-out' } };
 
 function report(name, status, detail) {
   const mark = { PASS: '  ok  ', FAIL: ' FAIL ', SKIP: ' SKIP ' }[status];

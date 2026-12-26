@@ -167,7 +167,17 @@ Every agent ends with a `## Debrief` block. The Director saves it and runs `stat
 
 ### Review layer
 
-Four reviewers and the codebase reviewer run fresh, read-only, without the author's context. The synthesizer runs one stage at a time. `resolve` settles the findings in the main thread.
+Four reviewers and the codebase reviewer run fresh, read-only, without the author's context. Stages run one at a time. `resolve` settles the findings in the main thread.
+
+**Review mode** decides who runs a stage. Both modes use the same reviewers and write the same report, so `resolve` and the freeze check work the same way.
+
+| Mode | Who runs the stage | Choose it when |
+|---|---|---|
+| `direct` (default) | The Director starts the reviewers, merges their findings and writes the report itself. | You want the faster run with one less agent. |
+| `synthesizer` | The Director starts one extra agent, `review-synthesizer`. It starts the reviewers, writes the report and hands back only its path. | You want the findings kept out of the Director's context while the stage runs, for example in a very long session. |
+
+- For one run: add `--review direct` or `--review synthesizer` to `/pm`. Repeat it on `/pm continue`.
+- For the product: `state.js style merge '{"review_mode":"synthesizer"}'`. `state.js review-mode` prints the current mode.
 
 | Name | Tier | What it does | When it runs |
 |---|---|---|---|
@@ -176,7 +186,8 @@ Four reviewers and the codebase reviewer run fresh, read-only, without the autho
 | `review-critic` | deep | Design risk, unproven assumptions, required sections, formatting and plain writing, in one read. | Stage `critic`. |
 | `review-codebase` | deep | Checks the document against `.pm/evidence.md` and read-only git: false statements, missing references, missed reuse. | Stages `critic` and `readiness`, when `evidence.md` exists. |
 | `review-readiness` | deep | Whether an engineer can build from the document with no further design choices. | Stage `readiness`. |
-| `review-synthesizer` | fast | Runs the reviewers of one stage in parallel, dedupes, triages Blocker, Major and Nit, writes `.pm/review/{stage}.md`. In stage `brainstorm` it runs the idea lenses and writes the concepts brief. | Every review stage, and the frame stage. |
+| `review-stage` | main session | Starts the reviewers of one stage in parallel, merges duplicates, writes `.pm/review/{stage}.md`. | Every review stage in `direct` mode. |
+| `review-synthesizer` | fast | Does the same as an extra agent. In stage `brainstorm` it runs the idea lenses and writes the concepts brief. | Every review stage in `synthesizer` mode, and the frame stage in both modes. |
 | `resolve` | fast | Sorts each finding into CONTEST, ESCALATE, PROPOSE FIX or DECLINE, then asks you one question at a time. Runs one re-audit. | After each review report. |
 
 ### Design and data
@@ -340,6 +351,7 @@ Scripts live at `~/.signal/root/scripts/`. Run them from your product folder. Ea
 | `resolve "<substring>"` | Clears an open question. |
 | `phase "<text>"` | Sets Phase. |
 | `mode` / `set-mode <manual\|auto>` | Reads or sets the run mode. |
+| `review-mode` | Prints the review mode, `direct` or `synthesizer`. Set it with `style merge`. |
 | `review-gate` | `ok` when every stage has a report and a resolve report and no Blocker is open. Otherwise `blocked` with reasons. |
 | `prd-status <vN>` | `none`, `draft`, `incomplete` or `frozen`, plus missing files. |
 | `archive [--archive <path>]` | Trims Facts to 30. |

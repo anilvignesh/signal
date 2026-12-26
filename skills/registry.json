@@ -228,14 +228,24 @@
       "outputs": null,
       "use_when": "A review stage is running on a PRD, spec or design document, and .pm/evidence.md exists"
     },
+    "review-stage": {
+      "kind": "spine",
+      "tier": "fast",
+      "path": "skills/review-stage/SKILL.md",
+      "purpose": "Runs one review stage in the main thread when the review mode is direct: dispatches the reviewers in parallel, merges duplicates and writes the stage report",
+      "needs": ["phase"],
+      "outputs": ".pm/review/{stage}.md",
+      "use_when": "A review stage must run on a document and the review mode is direct, the default",
+      "params": {"stage": ["zoom-out", "comprehension", "critic", "readiness"]}
+    },
     "review-synthesizer": {
       "kind": "agent",
       "tier": "fast",
       "path": "skills/agents/review-synthesizer/SKILL.md",
-      "purpose": "Runs the reviewers of one stage in parallel, dedupes, triages Blocker, Major and Nit, writes the stage report and returns only its path; stage brainstorm runs the six idea lenses and writes the concepts brief",
+      "purpose": "When the review mode is synthesizer, runs the reviewers of one stage in parallel, dedupes, triages Blocker, Major and Nit, writes the stage report and returns only its path; stage brainstorm runs the six idea lenses and writes the concepts brief",
       "needs": ["phase"],
       "outputs": ".pm/review/{stage}.md",
-      "use_when": "A review stage must run on a document, or the frame stage needs its brainstorm lenses",
+      "use_when": "A review stage must run on a document and the review mode is synthesizer, or the frame stage needs its brainstorm lenses",
       "params": {"stage": ["brainstorm", "zoom-out", "comprehension", "critic", "readiness"]}
     },
     "resolve": {

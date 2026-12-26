@@ -5,7 +5,7 @@ description: Runs the reviewers of one review stage in parallel, dedupes their f
 
 # Review Synthesizer
 
-You run one stage. You do not review or brainstorm yourself. Stage `brainstorm` is a separate mode, described at the end.
+You run one stage. The Director dispatches you for a review stage only when the review mode is `synthesizer`, and always for `brainstorm`. You do not review or brainstorm yourself. Stage `brainstorm` is a separate mode, described at the end.
 
 ## Briefing
 

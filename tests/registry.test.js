@@ -266,6 +266,19 @@ test('review agents, synthesizer and resolve are registered with a SKILL.md and 
   assert.ok(registry.skills['review-synthesizer'].params.stage.includes('brainstorm'));
 });
 
+test('both review modes use the same reviewers, standards and report layout', () => {
+  const read = (n) => fs.readFileSync(path.join(ROOT, registry.skills[n].path), 'utf8');
+  const [direct, synth] = [read('review-stage'), read('review-synthesizer')];
+  const stages = (t) => [...t.matchAll(/^\| ([\w-]+) \| (review-[^|]+) \| ([^|]+) \|/gm)].map(m => m.slice(1).map(x => x.trim()));
+  assert.equal(stages(direct).length, 4);
+  assert.deepEqual(stages(direct), stages(synth));
+  const layout = (t) => t.match(/```markdown\n(# Review report[\s\S]*?)```/)[1].match(/^(#+ .*|\*\*\w[^*]*\*\*)/gm);
+  assert.deepEqual(layout(direct), layout(synth));
+  assert.equal(registry.skills['review-stage'].outputs, registry.skills['review-synthesizer'].outputs);
+  const pm = fs.readFileSync(path.join(ROOT, 'skills/pm/SKILL.md'), 'utf8');
+  for (const needle of ['--review direct|synthesizer', 'state.js review-mode', 'skills/review-stage/SKILL.md']) assert.ok(pm.includes(needle));
+});
+
 test('reviewers are read-only, stateless and the codebase reviewer uses the evidence file', () => {
   const read = (n) => fs.readFileSync(path.join(ROOT, registry.skills[n].path), 'utf8');
   for (const n of ['review-zoom-out', 'review-comprehension', 'review-critic',

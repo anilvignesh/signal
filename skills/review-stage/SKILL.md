@@ -6,7 +6,7 @@ argument-hint: "<stage> <target path>"
 
 # Review Stage
 
-Run in the main thread. You dispatch the reviewers and write their findings down. You do not review, and you do not answer findings here. That is the job of `skills/resolve/SKILL.md`.
+Run in the main thread, when the review mode is `direct`. You dispatch the reviewers and write their findings down. You do not review, and you do not answer findings here. That is the job of `skills/resolve/SKILL.md`.
 
 You may have written the document. That is a bias: a finding you disagree with goes into the report unchanged.
 
@@ -22,8 +22,16 @@ You may have written the document. That is a bias: a finding you disagree with g
 ## Process
 
 1. Check the target exists. If the stage needs `.pm/evidence.md` and it is missing, dispatch `ground` first.
-2. Dispatch every reviewer of the stage in one message, so they run in parallel. Each prompt is `[signal-agent: <name>]`, then that reviewer's SKILL.md text, then the target path, the line range if there is one, and the standard path. Pass nothing else: no conversation, no reasoning, no other reviewer's output. Set the model from the reviewer's tier in `skills/registry.json`.
-3. Wait for every reviewer. If one returns "review incomplete" or no findings list, record it under Incomplete. Never count it as a pass.
+2. Dispatch every reviewer of the stage in one message, so they run in parallel. Do not copy a reviewer's instructions into its prompt; the reviewer reads them itself. Use the prompt below and add nothing: no conversation, no reasoning, no other reviewer's output. Set the model from the reviewer's tier in `skills/registry.json`, unless the user passed `--model`.
+   ```
+   [signal-agent: <name>]
+   Read <root>/skills/agents/<name>/SKILL.md first and follow it exactly.
+   Target: <target path> (<line range, or "full file">)
+   Standard: <root>/<standard path, or "none">
+   ```
+
+   `<root>` is `~/.signal/root`, written as a full path, unless you are told another one.
+3. Wait for every reviewer. If one returns "review incomplete", could not read its SKILL.md, or returns no findings list, record it under Incomplete. Never count it as a pass.
 4. Merge findings that name the same scope and the same flaw. Keep the highest severity and list every reviewer that raised it. Keep each distinct flaw as its own finding.
 5. Write `.pm/review/{stage}.md` in the layout below. Every finding a reviewer returned is in the report, alone or merged. Do not change a severity, soften a finding or drop a Nit.
 6. Check that the counts match the headings before you go on.

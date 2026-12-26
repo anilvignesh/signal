@@ -68,13 +68,11 @@ test('stage cases are well formed and the fixture has the code, evidence and ref
       assert.ok(['critic', 'codebase'].includes(f.lens));
       assert.match(f.what, new RegExp(f.match, 'i'), `${c.id}/${f.id}: pattern misses its own description`);
     }
-    for (const setup of ['synthesizer', 'direct']) {
-      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'signal-fixture-'));
-      const sha = buildFixture(dir, c.id, setup);
-      const ev = fs.readFileSync(path.join(dir, '.pm/evidence.md'), 'utf8');
-      assert.ok(ev.includes(`main@${sha}`) && !ev.includes('{{'));
-      assert.ok(fs.existsSync(path.join(dir, setup === 'direct' ? 'skills/review-stage/SKILL.md' : 'skills/agents/review-synthesizer/SKILL.md')));
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'signal-fixture-'));
+    const sha = buildFixture(dir, c.id);
+    const ev = fs.readFileSync(path.join(dir, '.pm/evidence.md'), 'utf8');
+    assert.ok(ev.includes(`main@${sha}`) && !ev.includes('{{'));
+    for (const f of ['skills/review-stage/SKILL.md', 'skills/agents/review-synthesizer/SKILL.md']) assert.ok(fs.existsSync(path.join(dir, f)));
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });

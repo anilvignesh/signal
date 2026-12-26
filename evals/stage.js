@@ -18,18 +18,17 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 export const CASES = path.join(HERE, 'stage-cases');
 const TARGET = '.pm/prd-draft/prd.md';
-const DIRECT = [path.join(ROOT, 'skills/review-stage/SKILL.md'), path.join(HERE, 'candidates/review-stage/SKILL.md')];
 
 const COMMON = `You are the PM Director. The PRD draft is ${TARGET}. Run the \`critic\` review stage on it (full file) and nothing else: no resolve, no state scripts, no edits to the PRD.`;
 export const SETUPS = {
   synthesizer: `${COMMON}\nDispatch review-synthesizer as one subagent, model sonnet. Its prompt is the line "[signal-agent: review-synthesizer]", then the full text of skills/agents/review-synthesizer/SKILL.md, then: stage=critic, target=${TARGET} (full file). When it returns, read the report it names and reply with its Counts line.`,
-  direct: `${COMMON}\nFollow skills/review-stage/SKILL.md yourself, with stage=critic and target=${TARGET}. When the report is written, reply with its Counts line.`,
+  direct: `${COMMON}\nFollow skills/review-stage/SKILL.md yourself, with stage=critic and target=${TARGET}. Signal's root is the current folder. When the report is written, reply with its Counts line.`,
 };
 
 const git = (dir, ...a) => execFileSync('git', ['-c', 'user.name=eval', '-c', 'user.email=eval@example.com', '-C', dir, ...a], { encoding: 'utf8' }).trim();
 
 // A small product repo with the case's code on main, plus the .pm files a real run would have by this stage.
-export function buildFixture(dir, id, setup) {
+export function buildFixture(dir, id) {
   const src = path.join(CASES, id);
   fs.cpSync(path.join(src, 'repo'), dir, { recursive: true });
   git(dir, 'init', '-q', '-b', 'main');
@@ -37,13 +36,6 @@ export function buildFixture(dir, id, setup) {
   git(dir, 'commit', '-qm', 'app');
   const sha = git(dir, 'rev-parse', '--short', 'HEAD');
   fs.cpSync(path.join(ROOT, 'skills'), path.join(dir, 'skills'), { recursive: true });
-  if (setup === 'synthesizer') {
-    fs.mkdirSync(path.join(dir, 'skills/agents/review-synthesizer'), { recursive: true });
-    fs.copyFileSync(path.join(HERE, 'baseline/review-synthesizer/SKILL.md'), path.join(dir, 'skills/agents/review-synthesizer/SKILL.md'));
-  } else {
-    fs.mkdirSync(path.join(dir, 'skills/review-stage'), { recursive: true });
-    fs.copyFileSync(DIRECT.find(f => fs.existsSync(f)), path.join(dir, 'skills/review-stage/SKILL.md'));
-  }
   fs.mkdirSync(path.join(dir, '.pm/prd-draft'), { recursive: true });
   fs.copyFileSync(path.join(src, 'prd.md'), path.join(dir, TARGET));
   fs.writeFileSync(path.join(dir, '.pm/evidence.md'), fs.readFileSync(path.join(src, 'evidence.md'), 'utf8').replaceAll('{{SHA}}', sha));
@@ -120,7 +112,7 @@ const fileFor = r => `${r.setup}__${r.case}__${r.n}.json`;
 async function dispatch(run) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'signal-stage-'));
   try {
-    buildFixture(dir, run.case, run.setup);
+    buildFixture(dir, run.case);
     const started = Date.now();
     const res = await claude(['-p', '--model', 'opus', '--output-format', 'stream-json', '--verbose', '--no-session-persistence',
       '--setting-sources', 'project', '--permission-mode', 'acceptEdits', '--tools', 'Agent,Read,Write,Bash',
