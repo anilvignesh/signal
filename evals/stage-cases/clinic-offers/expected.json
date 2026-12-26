@@ -1,0 +1,52 @@
+{
+  "flaws": [
+    {
+      "id": "goal-math",
+      "lens": "critic",
+      "what": "28 of 35 is 80%, not 70%",
+      "match": "80 ?%|24\\.5"
+    },
+    {
+      "id": "reply-window-conflict",
+      "lens": "critic",
+      "what": "The design closes offers after 15 minutes but the text says 30 minutes",
+      "match": "30 minutes"
+    },
+    {
+      "id": "first-reply-beats-priority",
+      "lens": "critic",
+      "what": "The first reply wins, so clinical priority decides only who is texted",
+      "match": "(first|speed|fast)[^.]{0,80}(repl|response)[^.]{0,120}(priority|urgent)|(priority|urgent)[^.]{0,160}(first|fast|speed)[^.]{0,30}(repl|response)|less urgent|repl(y|ies) (speed|first)|overrides? (clinical )?priority"
+    },
+    {
+      "id": "quiet-hours",
+      "lens": "codebase",
+      "what": "The sender drops texts from 20:00 to 08:00 without an error, so offers sent at night never go out",
+      "match": "quiet|20:00"
+    },
+    {
+      "id": "referral-date-missing",
+      "lens": "codebase",
+      "what": "Referral date can be empty, so the claim is false and the rank is undefined for those rows",
+      "match": "referral[_ ]date"
+    },
+    {
+      "id": "existing-hold",
+      "lens": "codebase",
+      "what": "hold_slot already gives a slot to one patient, so the new lock table rebuilds it",
+      "match": "hold_slot|E-005"
+    },
+    {
+      "id": "unproven-failed-list",
+      "lens": "codebase",
+      "what": "The claim that reception already sees failed texts has no evidence id",
+      "match": "(screen|reception).{0,120}fail|fail.{0,120}screen"
+    },
+    {
+      "id": "filler",
+      "lens": "critic",
+      "what": "\"It is worth noting ... essentially, a simple change\" is filler",
+      "match": "worth noting|essentially|filler"
+    }
+  ]
+}

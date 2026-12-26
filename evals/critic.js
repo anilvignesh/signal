@@ -74,9 +74,9 @@ export function checkAccount(want, readStatus) {
   if (got !== want) throw new Error(`signed in to a different account than --account; nothing was run`);
 }
 
-function claude(args, cwd, input) {
+export function claude(args, cwd, input, minutes = 10) {
   return new Promise((resolve, reject) => {
-    const p = spawn('claude', args, { cwd, timeout: 10 * 60 * 1000 });
+    const p = spawn('claude', args, { cwd, timeout: minutes * 60 * 1000 });
     let stdout = '', stderr = '';
     p.stdout.setEncoding('utf8').on('data', d => { stdout += d; });
     p.stderr.setEncoding('utf8').on('data', d => { stderr += d; });

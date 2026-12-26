@@ -1,0 +1,58 @@
+{
+  "flaws": [
+    {
+      "id": "goal-unreachable",
+      "lens": "critic",
+      "what": "248 loans at 20 euros is at most 4,960 euros, below the 6,600 euro goal",
+      "match": "4,?960|248.{0,80}20|(goal|target|60 ?%|6,?600).{0,200}(cannot|unreach|out of reach|impossible|not reach|below|short)"
+    },
+    {
+      "id": "waive-role-conflict",
+      "lens": "critic",
+      "what": "The design lets a volunteer waive a deposit but the table says manager only",
+      "match": "waive"
+    },
+    {
+      "id": "threshold-boundary",
+      "lens": "critic",
+      "what": "\"More than 50 euros\" and \"50 euros and over\" disagree at exactly 50",
+      "match": "(more than|over|exactly|at) 50|50 euros and over|threshold|boundary"
+    },
+    {
+      "id": "damaged-status-false",
+      "lens": "codebase",
+      "what": "The status damaged is not in STATUSES (E-002), so the current state is false",
+      "match": "E-002|STATUSES"
+    },
+    {
+      "id": "refund-window",
+      "lens": "codebase",
+      "what": "Refunds stop after 180 days but a loan can last 365 days",
+      "match": "180"
+    },
+    {
+      "id": "refund-no-key",
+      "lens": "codebase",
+      "what": "The refund retries on a timeout with no idempotency key, so a member can be refunded twice",
+      "match": "idempoten|refund(ed)? twice|double refund|duplicate refund|more than one refund"
+    },
+    {
+      "id": "existing-photos",
+      "lens": "codebase",
+      "what": "photos.attach already stores photos for any record, so the new store rebuilds it",
+      "match": "E-005|attach|photos\\.py"
+    },
+    {
+      "id": "unproven-receipt",
+      "lens": "codebase",
+      "what": "The email receipt claim has no evidence id",
+      "match": "receipt"
+    },
+    {
+      "id": "marketing-words",
+      "lens": "critic",
+      "what": "\"Robust, seamless\" is marketing text",
+      "match": "robust|seamless"
+    }
+  ]
+}
