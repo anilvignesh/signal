@@ -399,6 +399,21 @@ Scripts live at `~/.signal/root/scripts/`. Run them from your product folder. Ea
 
 Long headless runs stop waiting for background agents after 600 seconds. Set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` to wait.
 
+## Evals
+
+Four scripts measure whether a change to a skill makes it better or worse. Run the matching one before and after you edit that skill. The test documents are fictional.
+
+| Script | Measures |
+|---|---|
+| `evals/critic.js` | Planted flaws that `review-critic` finds in a PRD, and serious findings on clean ones. |
+| `evals/stage.js` | A whole `critic` stage in each review mode, including the report format. |
+| `evals/brainstorm.js` | Concerns that `brainstorm` raises about an idea. |
+| `evals/ac.js` | Behaviours that acceptance criteria cover. |
+
+- `plan` lists the runs and calls nothing. `score <dir>` scores saved runs again and calls nothing.
+- `run --live --account <email>` uses your own plan. It stops if a different account is signed in.
+- Scores come from search patterns. Read the output behind each miss before you trust it.
+
 ## Development
 
 ### Repo layout
