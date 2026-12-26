@@ -2,7 +2,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import fs from 'node:fs';
-import { parseFindings, scoreRun, loadCases, planRuns, checkAccount, summarise } from '../evals/critic.js';
+import { parseFindings, scoreRun, loadCases, planRuns, checkAccount, summarise, pool } from '../evals/critic.js';
 
 const finding = (title, sev, text, fix = 'x') =>
   `### ${title}\n**Severity:** ${sev}\n**Scope:** s\n**Finding:** ${text}\n**Fix direction:** ${fix}\n`;
@@ -51,4 +51,16 @@ test('a live batch refuses a missing or different account', () => {
 test('a run with a missing reviewer is marked incomplete, not scored low', () => {
   const rec = { setup: 'separate', case: 'clinic-waitlist', n: 1, result: '', tokens: 1, cost: 0 };
   assert.equal(summarise([{ ...rec, reviewer: 'review-design' }])[0].incomplete, true);
+});
+
+test('pool runs every item within the limit, and starts nothing new after a failure', async () => {
+  let live = 0, peak = 0;
+  const seen = [];
+  const tick = () => new Promise(r => setTimeout(r, 2));
+  await pool([1, 2, 3, 4, 5], 2, async n => { peak = Math.max(peak, ++live); await tick(); live--; seen.push(n); });
+  assert.deepEqual(seen.sort(), [1, 2, 3, 4, 5]);
+  assert.equal(peak, 2);
+  const started = [];
+  await assert.rejects(pool([1, 2, 3, 4], 1, async n => { started.push(n); if (n === 2) throw new Error('limit'); }), /limit/);
+  assert.deepEqual(started, [1, 2]);
 });

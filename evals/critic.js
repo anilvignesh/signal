@@ -4,12 +4,12 @@
 //   node evals/critic.js run --live --account <email>      dispatch for real (uses your Claude plan)
 //   node evals/critic.js score <results dir>               score saved runs again, call nothing
 //
-// Options for plan and run: --setup separate|merged  --case <id>  --repeat <n, default 2>  --out <dir>
+// Options for plan and run: --setup separate|merged  --case <id>  --repeat <n, default 2>  --out <dir>  --jobs <n at once, default 4>
 // A run already saved in --out is skipped, so an interrupted batch can be resumed.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -73,18 +73,43 @@ export function checkAccount(want, readStatus) {
   if (got !== want) throw new Error(`signed in to a different account than --account; nothing was run`);
 }
 
-function dispatch(run) {
+function claude(args, cwd, input) {
+  return new Promise((resolve, reject) => {
+    const p = spawn('claude', args, { cwd, timeout: 10 * 60 * 1000 });
+    let stdout = '', stderr = '';
+    p.stdout.setEncoding('utf8').on('data', d => { stdout += d; });
+    p.stderr.setEncoding('utf8').on('data', d => { stderr += d; });
+    p.on('error', reject);
+    p.on('close', status => resolve({ status, stdout, stderr }));
+    p.stdin.on('error', () => {}); // the exit status reports the real failure
+    p.stdin.end(input);
+  });
+}
+
+// Runs share nothing, so they can overlap. After a failure no new run starts; the ones in flight finish and are saved.
+export async function pool(items, jobs, work) {
+  const queue = [...items];
+  const errors = [];
+  await Promise.all(Array.from({ length: Math.min(jobs, queue.length) }, async () => {
+    while (queue.length && !errors.length) {
+      try { await work(queue.shift()); } catch (e) { errors.push(e); }
+    }
+  }));
+  if (errors.length) throw errors[0];
+}
+
+async function dispatch(run) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'signal-eval-'));
   try {
     fs.cpSync(path.join(ROOT, 'skills/standards'), path.join(dir, 'skills/standards'), { recursive: true });
     fs.copyFileSync(path.join(CASES, run.case, 'prd.md'), path.join(dir, 'prd.md'));
     const skill = fs.readFileSync(path.join(ROOT, run.reviewer.file), 'utf8');
     const prompt = `[signal-agent: ${run.reviewer.name}]\n\n${skill}\n\n---\n\nTarget: prd.md (full file)\nStandard: skills/standards/feature-spec.md\n`;
-    const res = spawnSync('claude', ['-p', '--model', run.reviewer.model, '--output-format', 'json',
+    const res = await claude(['-p', '--model', run.reviewer.model, '--output-format', 'json',
       '--tools', 'Read', '--setting-sources', 'project', '--no-session-persistence'],
-    { cwd: dir, input: prompt, encoding: 'utf8', timeout: 10 * 60 * 1000, maxBuffer: 32 * 1024 * 1024 });
+    dir, prompt);
     let out;
-    try { out = JSON.parse(res.stdout); } catch { throw new Error(`no JSON result: ${(res.stderr || res.error || '').toString().slice(0, 300)}`); }
+    try { out = JSON.parse(res.stdout); } catch { throw new Error(`no JSON result: ${res.stderr.slice(0, 300)}`); }
     if (res.status !== 0 || out.is_error) throw new Error(`claude failed: ${String(out.result).slice(0, 300)}`);
     return out;
   } finally {
@@ -130,13 +155,15 @@ function print(rows) {
 
 const load = dir => fs.readdirSync(dir).filter(f => f.endsWith('.json')).map(f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
 
-function main(argv) {
+async function main(argv) {
   const [cmd, ...rest] = argv;
   const flag = n => { const i = rest.indexOf(`--${n}`); return i < 0 ? undefined : rest[i + 1]; };
   if (cmd === 'score') { print(summarise(load(rest[0]))); return; }
   if (cmd !== 'plan' && cmd !== 'run') throw new Error('Usage: critic.js plan | run --live --account <email> | score <dir>');
   const repeat = Number(flag('repeat') ?? 2);
   if (!Number.isInteger(repeat) || repeat < 1) throw new Error('--repeat must be a whole number above 0');
+  const jobs = Number(flag('jobs') ?? 4);
+  if (!Number.isInteger(jobs) || jobs < 1) throw new Error('--jobs must be a whole number above 0');
   const runs = planRuns({ setup: flag('setup'), only: flag('case'), repeat });
   if (cmd === 'plan' || !rest.includes('--live')) {
     for (const r of runs) console.log(`${r.setup}  ${r.case} #${r.n}  ${r.reviewer.name} (${r.reviewer.model})`);
@@ -146,21 +173,21 @@ function main(argv) {
   checkAccount(flag('account'), () => execFileSync('claude', ['auth', 'status'], { encoding: 'utf8' }));
   const out = path.resolve(flag('out') || path.join(HERE, 'results'));
   fs.mkdirSync(out, { recursive: true });
-  for (const [i, r] of runs.entries()) {
-    const file = path.join(out, fileFor(r));
-    if (fs.existsSync(file)) continue;
-    const o = dispatch(r); // a failure stops the batch: saved runs stay, and the next run resumes
+  const todo = runs.filter(r => !fs.existsSync(path.join(out, fileFor(r))));
+  let done = 0;
+  await pool(todo, jobs, async r => {
+    const o = await dispatch(r);
     const u = o.usage || {};
-    fs.writeFileSync(file, JSON.stringify({
+    fs.writeFileSync(path.join(out, fileFor(r)), JSON.stringify({
       setup: r.setup, case: r.case, n: r.n, reviewer: r.reviewer.name, result: o.result,
       tokens: (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.output_tokens || 0),
       cost: o.total_cost_usd || 0, models: Object.keys(o.modelUsage || {}),
     }, null, 2));
-    console.log(`[${i + 1}/${runs.length}] ${fileFor(r)}`);
-  }
+    console.log(`[${++done}/${todo.length}] ${fileFor(r)}`);
+  });
   print(summarise(load(out)));
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { main(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exit(1); }
+  main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exit(1); });
 }
