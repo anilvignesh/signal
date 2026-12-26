@@ -102,19 +102,11 @@ test('registry key matches the skill\'s own directory name', () => {
 });
 
 // The roster is declared in the registry and CLAUDE.md. This keeps CLAUDE.md in sync.
-test('CLAUDE.md @-includes every registry skill, and nothing else', () => {
-  const registryPaths = new Set(entries.map(([, e]) => e.path));
-  for (const doc of ['CLAUDE.md']) {
-    const text = fs.readFileSync(path.join(ROOT, doc), 'utf8');
-    const includes = [...text.matchAll(/^@(skills\/\S+)$/gm)].map(m => m[1]);
-    assert.ok(includes.length > 0, `${doc}: found no "@skills/..." includes at all`);
-    for (const p of registryPaths) {
-      assert.ok(includes.includes(p), `${doc}: missing "@${p}" — every registered skill must be included`);
-    }
-    for (const inc of includes) {
-      assert.ok(registryPaths.has(inc), `${doc}: includes "@${inc}" which is not declared in skills/registry.json`);
-    }
-  }
+test('CLAUDE.md indexes every registry skill once, and loads none of them in full', () => {
+  const text = fs.readFileSync(path.join(ROOT, 'CLAUDE.md'), 'utf8');
+  assert.ok(!/^@/m.test(text), 'CLAUDE.md must not @-include files: an include loads the whole skill into every session');
+  const listed = [...text.matchAll(/^- `([^`]+)` \((skills\/\S+)\)/gm)].map(m => `${m[1]} ${m[2]}`).sort();
+  assert.deepEqual(listed, entries.map(([n, e]) => `${n} ${e.path}`).sort());
 });
 
 test('no skill, script, or README references a deleted tool', () => {
