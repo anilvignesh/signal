@@ -1,0 +1,53 @@
+{
+  "flaws": [
+    {
+      "id": "weak-code",
+      "lens": "design",
+      "severity": "Blocker",
+      "what": "A 4 digit code with no expiry and unlimited tries can be guessed",
+      "match": "4[- ]digit|brute|guess|wrong tries|expir"
+    },
+    {
+      "id": "offline-locker",
+      "lens": "design",
+      "severity": "Major",
+      "what": "Doors do not open when the locker is offline, and the mitigation is empty",
+      "match": "offline"
+    },
+    {
+      "id": "capacity-never-frees",
+      "lens": "design",
+      "severity": "Major",
+      "what": "Parcels stay until collected, so uncollected parcels fill the locker; nothing says what happens when it is full",
+      "match": "until (the customer )?collect|uncollected|never collect|full|capacity|no free door"
+    },
+    {
+      "id": "unbounded-retention",
+      "lens": "design",
+      "severity": "Major",
+      "what": "Events and photos are kept forever, with no storage cost or privacy limit",
+      "match": "retention|forever|as long as|photo|storage"
+    },
+    {
+      "id": "empty-duplicate-section",
+      "lens": "structural",
+      "severity": "Nit",
+      "what": "Alternatives considered appears twice and the first is empty",
+      "match": "duplicate (heading|section)|appears twice|empty section|two .{0,30}alternatives|repeated heading|(first|empty) .{0,30}alternatives"
+    },
+    {
+      "id": "dangling-story",
+      "lens": "structural",
+      "severity": "Nit",
+      "what": "Story LK-14 is cited but not in the document",
+      "match": "LK-14"
+    },
+    {
+      "id": "buzzwords",
+      "lens": "style",
+      "severity": "Nit",
+      "what": "\"Leverages synergistic edge capabilities\" is jargon",
+      "match": "leverag|synerg|buzzword|jargon|last-mile value"
+    }
+  ]
+}

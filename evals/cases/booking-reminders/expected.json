@@ -1,0 +1,46 @@
+{
+  "flaws": [
+    {
+      "id": "duplicate-send",
+      "lens": "design",
+      "severity": "Major",
+      "what": "A timeout followed by a resend, and overlapping 24 hour windows, can text a customer twice; nothing records or checks that a reminder was already sent",
+      "match": "duplicat|twice|idempoten|more than once|re-?send|repeat(ed)? (message|text|reminder)|multiple (texts|messages|reminders)"
+    },
+    {
+      "id": "unproven-delivery",
+      "lens": "design",
+      "severity": "Major",
+      "what": "\"Always deliver within 10 seconds\" has no source",
+      "match": "10 seconds|always deliver"
+    },
+    {
+      "id": "outage-no-mitigation",
+      "lens": "design",
+      "severity": "Major",
+      "what": "The provider outage risk has an empty mitigation",
+      "match": "outage|empty mitigation|(no|missing|blank) mitigation"
+    },
+    {
+      "id": "no-alternatives",
+      "lens": "structural",
+      "severity": "Major",
+      "what": "The required Alternatives considered section is missing",
+      "match": "alternativ"
+    },
+    {
+      "id": "tbd-rollout",
+      "lens": "structural",
+      "severity": "Nit",
+      "what": "Rollout is a TBD placeholder",
+      "match": "rollout|TBD|placeholder"
+    },
+    {
+      "id": "marketing-words",
+      "lens": "style",
+      "severity": "Nit",
+      "what": "\"Seamless, world-class ... delight\" is marketing text",
+      "match": "seamless|world-class|delight|marketing (word|text|lang|claim)"
+    }
+  ]
+}

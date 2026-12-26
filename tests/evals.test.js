@@ -1,0 +1,54 @@
+// tests/evals.test.js — the eval scorer and its cases. No live calls.
+import { strict as assert } from 'node:assert';
+import { test } from 'node:test';
+import fs from 'node:fs';
+import { parseFindings, scoreRun, loadCases, planRuns, checkAccount, summarise } from '../evals/critic.js';
+
+const finding = (title, sev, text, fix = 'x') =>
+  `### ${title}\n**Severity:** ${sev}\n**Scope:** s\n**Finding:** ${text}\n**Fix direction:** ${fix}\n`;
+
+test('parseFindings reads findings and ignores the Debrief', () => {
+  const f = parseFindings(finding('A', 'Major', 'a') + finding('B', 'Nit', 'b') + '## Debrief — x\n### Not one\n**Severity:** Nit\n');
+  assert.deepEqual(f.map(x => [x.title, x.severity]), [['A', 'Major'], ['B', 'Nit']]);
+  assert.deepEqual(parseFindings('No findings.'), []);
+});
+
+test('scoreRun reports found, missed and unmatched serious findings, and ignores the fix direction', () => {
+  const expected = { flaws: [{ id: 'race', match: 'race' }, { id: 'tbd', match: 'TBD' }] };
+  const r = scoreRun(expected, parseFindings(
+    finding('Race on slot', 'Blocker', 'two at once') + finding('Other', 'Major', 'no owner', 'replace TBD') + finding('Small', 'Nit', 'comma')));
+  assert.deepEqual(r, { found: ['race'], missed: ['tbd'], extraSerious: ['Other'] });
+});
+
+test('every case is well formed, every pattern matches its own description, and one case is clean', () => {
+  const cases = loadCases();
+  assert.equal(cases.length, 5);
+  assert.equal(cases.filter(c => c.expected.flaws.length === 0).length, 1);
+  for (const c of cases) {
+    assert.ok(fs.readFileSync(c.prd, 'utf8').startsWith('# '), c.id);
+    for (const f of c.expected.flaws) {
+      assert.ok(['design', 'structural', 'style'].includes(f.lens), `${c.id}/${f.id}: lens`);
+      assert.ok(['Blocker', 'Major', 'Nit'].includes(f.severity), `${c.id}/${f.id}: severity`);
+      assert.match(f.what, new RegExp(f.match, 'i'), `${c.id}/${f.id}: pattern misses its own description`);
+    }
+  }
+});
+
+test('the default plan is 40 runs: 30 separate and 10 merged', () => {
+  const runs = planRuns();
+  assert.equal(runs.filter(r => r.setup === 'separate').length, 30);
+  assert.equal(runs.filter(r => r.setup === 'merged').length, 10);
+  assert.throws(() => planRuns({ only: 'nope' }), /unknown case/);
+});
+
+test('a live batch refuses a missing or different account', () => {
+  const status = () => '{"email":"a@example.com"}';
+  assert.throws(() => checkAccount(undefined, status), /required/);
+  assert.throws(() => checkAccount('b@example.com', status), /different account/);
+  checkAccount('a@example.com', status);
+});
+
+test('a run with a missing reviewer is marked incomplete, not scored low', () => {
+  const rec = { setup: 'separate', case: 'clinic-waitlist', n: 1, result: '', tokens: 1, cost: 0 };
+  assert.equal(summarise([{ ...rec, reviewer: 'review-design' }])[0].incomplete, true);
+});

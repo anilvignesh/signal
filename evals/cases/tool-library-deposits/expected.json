@@ -1,0 +1,53 @@
+{
+  "flaws": [
+    {
+      "id": "refund-partial-failure",
+      "lens": "design",
+      "severity": "Major",
+      "what": "Refund and closing the loan are two calls; a failure between them leaves money and loan state out of step, or allows a second refund",
+      "match": "two (steps|calls|separate)|partial(ly)? fail|between the (two|refund)|separate calls|double refund|refund(ed)? twice|atomic|reconcil"
+    },
+    {
+      "id": "open-refund-access",
+      "lens": "design",
+      "severity": "Blocker",
+      "what": "Any member can change a loan and trigger a refund",
+      "match": "any (signed-in )?member|authori[sz]|permission|access control|role"
+    },
+    {
+      "id": "rejected-no-reason",
+      "lens": "design",
+      "severity": "Major",
+      "what": "Card hold is rejected with no reason",
+      "match": "card hold|no (specific )?reason|without a reason|rejection reason"
+    },
+    {
+      "id": "skipped-heading",
+      "lens": "structural",
+      "severity": "Nit",
+      "what": "Heading level jumps from 2 to 4",
+      "match": "heading level|skip(s|ped)|####|H4|level 4|hierarchy"
+    },
+    {
+      "id": "broken-anchor",
+      "lens": "structural",
+      "severity": "Nit",
+      "what": "The dispute steps link goes to a section that does not exist",
+      "match": "dispute[- ]steps|anchor|broken link|does not (exist|resolve)"
+    },
+    {
+      "id": "opinion-legacy",
+      "lens": "style",
+      "severity": "Nit",
+      "what": "\"Terrible mess\" is opinion about a system",
+      "match": "terrible|mess|opinion"
+    },
+    {
+      "id": "vague-refund-time",
+      "lens": "style",
+      "severity": "Nit",
+      "what": "\"Usually ... fairly soon\" is a vague time",
+      "match": "fairly soon|usually|vague"
+    }
+  ]
+}
